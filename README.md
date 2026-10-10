@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Roush.ae — store and admin panel
 
-## Getting Started
+The new roush.ae: a bilingual (English / Arabic) storefront with an admin panel for products, categories, brands, homepage banners, branches and staff.
 
-First, run the development server:
+**Built with:** Next.js 16 (App Router, Cache Components), Tailwind CSS 4, Drizzle ORM, Supabase (Postgres + image storage), hosted on Vercel.
+
+## What's in this release (milestone 1)
+
+**Store** (`/en/...` and `/ar/...`, right-to-left in Arabic)
+
+- Homepage: hero slider, side offers, trust strip, shop by category, shop by brand, trending, services, branches, WhatsApp deals
+- Category and brand pages with brand / category filters and sorting
+- Product pages: colour and storage options, tabby / tamara instalment lines, live stock per branch, trade-in prompt, Google product data
+- **Price on enquiry** products show a WhatsApp enquiry button instead of a price
+- Search, cart with home delivery or click & collect, and a payment preference
+- Orders are sent to the store WhatsApp (online payments come in milestone 2)
+- EN / عربي button; visitors with an Arabic browser see a suggestion bar (never a forced redirect); the choice is remembered
+- SEO: per-language URLs with hreflang, sitemap.xml, robots.txt, product and store structured data
+
+**Admin** (`/admin`)
+
+- Sign-in with roles: **Owner** (everything, incl. staff), **Manager** (catalogue, banners, branches), **Branch staff** (stock for their branch only)
+- Products: add / edit with photos, price or price on enquiry, sale price, colours, storage, stock per branch, live tabby preview and Google preview; inline stock editing in the product list
+- Categories & brands: add, rename, hide, reorder, icons, brand logo upload
+- Homepage & banners: hero slides (desktop + phone images), side cards, announcement bar, on/off, scheduling (UAE time), ordering
+- Branches: add / edit, opening hours, WhatsApp per branch, click & collect on/off
+- Staff & account: add or remove staff, change your password
+
+Every admin change updates the store immediately.
+
+**Next (milestone 2):** online checkout (tabby, tamara, card), orders, WhatsApp orders with payment links, repairs & trade-ins board.
+
+---
+
+## Run it on your computer
+
+Needs Node.js 20.9 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000> for the store and <http://localhost:3000/admin> for the admin.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+With no database settings, the app creates a local demo database in `.data/` with the starting catalogue. Sign in with:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Email: `owner@roush.ae`
+- Password: `roush-admin-2026` (or whatever you set as `ADMIN_PASSWORD` before the first run)
 
-## Learn More
+To start again from the demo data: `npm run db:reset-local`.
 
-To learn more about Next.js, take a look at the following resources:
+## Go live
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Supabase (database and images)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Create a project at [supabase.com](https://supabase.com) (region: closest to the UAE, e.g. Mumbai or Frankfurt).
+2. **Storage → New bucket** → name it `media` → make it **Public**.
+3. Copy into `.env.local` (see `.env.example`):
+   - Project Settings → Database → Connection string: the **Transaction pooler** URI as `DATABASE_URL`, and the **Session pooler** (or direct) URI as `DATABASE_URL_DIRECT`
+   - Project Settings → API: the Project URL as `NEXT_PUBLIC_SUPABASE_URL` and the `service_role` key as `SUPABASE_SERVICE_ROLE_KEY`
+   - A random `SESSION_PASSWORD` (32+ characters) and your own `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+4. Create the tables and the starting catalogue:
 
-## Deploy on Vercel
+```bash
+npm run db:migrate
+npm run db:seed
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 2. GitHub
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Create an empty **private** repository (no README), then:
+
+```bash
+git remote add origin https://github.com/<you>/roush-web.git
+git push -u origin main
+```
+
+### 3. Vercel
+
+1. **Add New → Project** → import the GitHub repository.
+2. Add every variable from `.env.example` with your real values. Set `NEXT_PUBLIC_SITE_URL` to `https://roush.ae`.
+3. Deploy. Every push to `main` deploys again.
+4. **Settings → Domains** → add `roush.ae` and follow the DNS steps. Keep the old site running until you switch the domain.
+
+### After launch
+
+- Change the owner password in **Admin → Staff & account**, then add staff.
+- Add branch opening hours, real product photos and official brand logos.
+- Submit `https://roush.ae/sitemap.xml` in Google Search Console.
+
+## Project layout
+
+```
+src/
+  app/(store)/[lang]/   storefront pages (en / ar)
+  app/(admin)/admin/    admin panel, actions.ts = all admin changes
+  components/store/     store UI (header, cards, slider, cart)
+  components/admin/     admin UI and forms
+  db/                   schema, connection, starting data
+  lib/                  catalogue queries, i18n, auth, storage, money
+drizzle/                database migrations
+```
+
+After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new migration.

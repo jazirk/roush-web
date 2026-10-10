@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #111214;
+  --color-ink-2: #1d1e21;
+  --color-ground: #f4f4f1;
+  --color-sand: #e7e6e0;
+  --color-tile: #efefea;
+  --color-line: #e2e2dc;
+  --color-line-2: #d6d6cf;
+  --color-muted: #55554f;
+  --color-muted-2: #3d3d39;
+  --color-accent: #ff6a1a;
+  --color-accent-ink: #9a3412;
+  --color-wa: #1f8a4c;
+  --color-ok: #cdefd9;
+  --color-warn: #fff1c7;
+  --color-bad: #fde7dc;
+
+  --font-sans: var(--font-dm-sans), var(--font-plex-arabic), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-plex-arabic), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Arabic pages use the Arabic face first for every text style */
+html[lang="ar"] body {
+  font-family: var(--font-plex-arabic), var(--font-dm-sans), system-ui, sans-serif;
+}
+html[lang="ar"] .font-display {
+  font-family: var(--font-plex-arabic), var(--font-space-grotesk), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }
