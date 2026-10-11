@@ -43,13 +43,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               const theme =
                 b.theme === "accent" ? "bg-accent text-ink" : b.theme === "dark" ? "bg-ink text-white" : "bg-sand text-ink";
               return (
-                <Link key={b.id} href={b.link.startsWith("/#") ? `${href(lang)}${b.link.slice(1)}` : href(lang, b.link || "/")} className={`relative flex flex-1 flex-col gap-2 overflow-hidden rounded-3xl p-8 ${theme}`}>
+                <Link key={b.id} href={b.link.startsWith("/#") ? `${href(lang)}${b.link.slice(1)}` : href(lang, b.link || "/")} className={`relative flex flex-[1_0_auto] flex-col gap-2 overflow-hidden rounded-3xl p-7 sm:p-8 ${theme}`}>
                   {b.imageDesktop && <Image src={b.imageDesktop} alt="" fill sizes="420px" className="object-cover opacity-90" />}
                   <span className="relative text-[13px] font-bold tracking-[0.12em] opacity-80">{pick(lang, b.eyebrowEn, b.eyebrowAr)}</span>
                   <h2 className="relative font-display text-[30px] leading-[1.05] font-bold">{pick(lang, b.titleEn, b.titleAr)}</h2>
-                  <p className="relative text-base opacity-90">{pick(lang, b.subtitleEn, b.subtitleAr)}</p>
+                  <p className="relative mb-3 text-base opacity-90">{pick(lang, b.subtitleEn, b.subtitleAr)}</p>
                   {(b.ctaEn || b.ctaAr) && (
-                    <span className={`relative mt-1.5 inline-flex h-11 shrink-0 self-start items-center rounded-xl px-4.5 text-sm font-semibold ${b.theme === "dark" ? "bg-accent text-ink" : "bg-ink text-white"}`}>
+                    <span className={`relative mt-auto inline-flex h-11 shrink-0 self-start items-center rounded-xl px-4.5 text-sm font-semibold ${b.theme === "dark" ? "bg-accent text-ink" : "bg-ink text-white"}`}>
                       {pick(lang, b.ctaEn, b.ctaAr)}
                     </span>
                   )}
