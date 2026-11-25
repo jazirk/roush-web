@@ -53,7 +53,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/banne
             <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
               {rows.map((b) => {
                 const scheduled = (b.startsAt && b.startsAt > now) || (b.endsAt && b.endsAt < now);
-                const bg = b.theme === "accent" ? "bg-accent text-ink" : b.theme === "light" ? "bg-sand text-ink" : "bg-ink text-white";
+                const bg = b.theme === "accent" ? "bg-ink text-accent ring-1 ring-inset ring-accent/45" : b.theme === "light" ? "bg-sand text-ink" : "bg-ink text-white";
                 return (
                   <div key={b.id} className="flex flex-col gap-3 rounded-2xl border border-line p-3.5">
                     <div className={`relative min-h-[120px] overflow-hidden rounded-xl p-4 ${bg}`}>
