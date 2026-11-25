@@ -30,7 +30,7 @@ export default async function BrandsPage({ params }: PageProps<"/[lang]/brands">
               {b.logoUrl ? (
                 <Image src={b.logoUrl} alt={b.name} fill sizes="180px" className="object-contain p-7" />
               ) : (
-                <span className="font-display text-[22px] font-bold text-muted-2 [font-family:var(--font-space-grotesk)]" dir="ltr">
+                <span className="font-display text-[22px] font-bold text-muted-2 [font-family:var(--font-montserrat)]" dir="ltr">
                   {b.name}
                 </span>
               )}

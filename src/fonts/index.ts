@@ -1,26 +1,19 @@
 import localFont from "next/font/local";
 
-export const spaceGrotesk = localFont({
-  variable: "--font-space-grotesk",
+/** Brand typeface (matches the Instagram identity): headings and English text. */
+export const montserrat = localFont({
+  variable: "--font-montserrat",
   display: "swap",
   src: [
-    { path: "./space-grotesk-latin-500-normal.woff2", weight: "500" },
-    { path: "./space-grotesk-latin-600-normal.woff2", weight: "600" },
-    { path: "./space-grotesk-latin-700-normal.woff2", weight: "700" },
+    { path: "./montserrat-latin-400-normal.woff2", weight: "400" },
+    { path: "./montserrat-latin-500-normal.woff2", weight: "500" },
+    { path: "./montserrat-latin-600-normal.woff2", weight: "600" },
+    { path: "./montserrat-latin-700-normal.woff2", weight: "700" },
+    { path: "./montserrat-latin-800-normal.woff2", weight: "800" },
   ],
 });
 
-export const dmSans = localFont({
-  variable: "--font-dm-sans",
-  display: "swap",
-  src: [
-    { path: "./dm-sans-latin-400-normal.woff2", weight: "400" },
-    { path: "./dm-sans-latin-500-normal.woff2", weight: "500" },
-    { path: "./dm-sans-latin-600-normal.woff2", weight: "600" },
-    { path: "./dm-sans-latin-700-normal.woff2", weight: "700" },
-  ],
-});
-
+/** Montserrat has no Arabic letters, so Arabic text uses IBM Plex Sans Arabic. */
 export const plexArabic = localFont({
   variable: "--font-plex-arabic",
   display: "swap",
@@ -32,4 +25,4 @@ export const plexArabic = localFont({
   ],
 });
 
-export const fontVariables = `${spaceGrotesk.variable} ${dmSans.variable} ${plexArabic.variable}`;
+export const fontVariables = `${montserrat.variable} ${plexArabic.variable}`;

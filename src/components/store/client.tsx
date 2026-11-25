@@ -27,7 +27,7 @@ function LangSwitchLink({ lang, path }: { lang: Locale; path?: string }) {
       onClick={() => rememberLang(to)}
       aria-label={d.langSwitchLabel}
       lang={to}
-      className="inline-flex h-11 min-w-16 items-center justify-center rounded-xl border-[1.5px] border-ink bg-white px-3.5 text-[15px] font-bold [font-family:var(--font-plex-arabic),var(--font-dm-sans)]"
+      className="inline-flex h-11 min-w-16 items-center justify-center rounded-xl border-[1.5px] border-ink bg-white px-3.5 text-[15px] font-bold [font-family:var(--font-plex-arabic),var(--font-montserrat)]"
     >
       {d.langSwitch}
     </Link>
@@ -87,7 +87,7 @@ export function ArabicSuggestBar({ lang }: { lang: Locale }) {
             rememberLang("en");
             setHidden(true);
           }}
-          className="h-9 rounded-[10px] border border-[#e2c9b6] px-3 text-sm [font-family:var(--font-dm-sans)]"
+          className="h-9 rounded-[10px] border border-[#e2c9b6] px-3 text-sm [font-family:var(--font-montserrat)]"
         >
           {d.suggestNo}
         </button>

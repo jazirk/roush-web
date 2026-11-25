@@ -108,7 +108,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 {b.logoUrl ? (
                   <Image src={b.logoUrl} alt={b.name} fill sizes="160px" className="object-contain p-6" />
                 ) : (
-                  <span className="font-display text-[22px] font-bold text-muted-2 [font-family:var(--font-space-grotesk)]" dir="ltr">
+                  <span className="font-display text-[22px] font-bold text-muted-2 [font-family:var(--font-montserrat)]" dir="ltr">
                     {b.name}
                   </span>
                 )}

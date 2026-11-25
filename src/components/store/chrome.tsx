@@ -35,7 +35,7 @@ export async function StoreHeader({ lang }: { lang: Locale }) {
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <Container className="flex flex-wrap items-center gap-x-7 gap-y-3 py-3">
           <Link href={href(lang)} aria-label="Roush — home" className="flex items-baseline gap-1.5" dir="ltr">
-            <span className="font-display text-[28px] font-bold tracking-[0.02em] [font-family:var(--font-space-grotesk)]">ROUSH</span>
+            <span className="font-display text-[27px] font-extrabold tracking-[0.04em] [font-family:var(--font-montserrat)]">ROUSH</span>
             <span className="inline-block h-2 w-2 rounded-full bg-accent" />
           </Link>
           <SearchBox lang={lang} className="order-last basis-full sm:order-none sm:basis-auto" />
@@ -76,7 +76,7 @@ export async function StoreFooter({ lang }: { lang: Locale }) {
     <footer className="mt-16 bg-ink text-[#cfcfc9]">
       <Container className="grid gap-7 pt-12 pb-7 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
         <div>
-          <div className="font-display text-[26px] font-bold text-white [font-family:var(--font-space-grotesk)]" dir="ltr">
+          <div className="font-display text-[26px] font-extrabold tracking-[0.04em] text-white [font-family:var(--font-montserrat)]" dir="ltr">
             ROUSH
           </div>
           <p className="mt-2.5 text-sm leading-relaxed">{d.footerTag}</p>

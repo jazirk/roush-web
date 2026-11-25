@@ -26,7 +26,7 @@ export function BannerForm({ banner }: { banner?: Banner }) {
               <select name="theme" defaultValue={b?.theme ?? "dark"} className={inputCls}>
                 <option value="dark">Dark</option>
                 <option value="light">Light</option>
-                <option value="accent">Orange</option>
+                <option value="accent">Gold</option>
               </select>
             </Field>
           </Grid>
