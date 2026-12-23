@@ -38,8 +38,17 @@ async function createLocalDb(): Promise<DB> {
 async function createDb(): Promise<DB> {
   const url = process.env.DATABASE_URL;
   if (url) {
-    // prepare:false is required for Supabase's transaction pooler.
-    const client = postgres(url, { prepare: false, max: 5 });
+    const client = postgres(url, {
+      // Required for Supabase's transaction pooler.
+      prepare: false,
+      max: 5,
+      // Serverless instances are paused between requests and idle sockets can die while paused.
+      // Close idle connections quickly, recycle old ones, and fail fast instead of hanging
+      // (a hung query made cached store pages time out on Vercel after ~50 s).
+      idle_timeout: 20,
+      max_lifetime: 60 * 5,
+      connect_timeout: 10,
+    });
     return drizzlePg(client, { schema });
   }
   if (process.env.VERCEL) {

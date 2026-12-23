@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { sealData, unsealData } from "iron-session";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getDb, schema } from "@/db";
 import type { StaffRole } from "@/db/schema";
 
@@ -40,6 +41,10 @@ export async function destroySession() {
 export async function getCurrentStaff(): Promise<SessionUser | null> {
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!raw) return null;
+  // Checking the seal's expiry reads the current time. With Partial Prefetching, cookies can
+  // resolve while Next builds the page shell, where reading the time is not allowed, so wait
+  // for the real request first. Staff checks must be fresh on every request anyway.
+  await connection();
   let staffId: number | undefined;
   try {
     ({ staffId } = await unsealData<{ staffId?: number }>(raw, { password: password(), ttl: MAX_AGE }));
