@@ -113,6 +113,10 @@ export const banners = pgTable("banners", {
   ctaAr: text("cta_ar").notNull().default(""),
   /** Path inside the store, without the language prefix, e.g. /p/iphone-18-pro */
   link: text("link").notNull().default(""),
+  /** Optional second (outline) button on hero slides. Empty text = no button. */
+  cta2En: text("cta2_en").notNull().default(""),
+  cta2Ar: text("cta2_ar").notNull().default(""),
+  link2: text("link2").notNull().default(""),
   imageDesktop: text("image_desktop"),
   imageMobile: text("image_mobile"),
   active: boolean("active").notNull().default(true),
@@ -129,6 +133,13 @@ export const staff = pgTable("staff", {
   role: staffRole("role").notNull().default("manager"),
   branchId: integer("branch_id").references(() => branches.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One row (id = 1) holding store-wide settings as JSON. See lib/settings.ts for the fields. */
+export const storeSettings = pgTable("store_settings", {
+  id: integer("id").primaryKey().default(1),
+  data: jsonb("data").notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type Branch = typeof branches.$inferSelect;

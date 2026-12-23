@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getBranches } from "@/lib/catalog";
+import { getBranches, getSettings } from "@/lib/catalog";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { CartView } from "@/components/store/cart-view";
 import { Container, SectionTitle } from "@/components/store/ui";
@@ -13,6 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/cart">): P
 export default async function CartPage({ params }: PageProps<"/[lang]/cart">) {
   const { lang: raw } = await params;
   const lang: Locale = isLocale(raw) ? raw : "en";
+  const { whatsapp, freeDeliveryFils, payments } = await getSettings();
   const branches = (await getBranches()).map(({ id, nameEn, nameAr, emirateEn, emirateAr, whatsapp, clickCollect }) => ({
     id,
     nameEn,
@@ -26,7 +27,7 @@ export default async function CartPage({ params }: PageProps<"/[lang]/cart">) {
     <main>
       <Container className="pt-6">
         <SectionTitle as="h1">{getDict(lang).yourCart}</SectionTitle>
-        <CartView lang={lang} branches={branches} />
+        <CartView lang={lang} branches={branches} settings={{ whatsapp, freeDeliveryFils, payments }} />
       </Container>
     </main>
   );

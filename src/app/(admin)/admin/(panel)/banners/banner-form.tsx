@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { Banner } from "@/db/schema";
 import { ActionForm, SubmitButton } from "@/components/admin/forms";
 import { Card, Field, Grid, inputCls } from "@/components/admin/ui";
+import type { LinkTarget } from "@/lib/admin-data";
 import { saveBanner } from "../../actions";
+import { BannerButtons } from "./banner-buttons";
 
 /** Shows a stored time as UAE local time (UTC+4) for the datetime input. */
 const toLocal = (d: Date | null) => (d ? new Date(d.getTime() + 4 * 3600_000).toISOString().slice(0, 16) : "");
 
-export function BannerForm({ banner }: { banner?: Banner }) {
+export function BannerForm({ banner, targets }: { banner?: Banner; targets: LinkTarget[] }) {
   const b = banner;
   return (
     <ActionForm action={saveBanner} className="flex flex-wrap items-start gap-4.5">
@@ -57,19 +59,21 @@ export function BannerForm({ banner }: { banner?: Banner }) {
                 <textarea name="subtitleAr" dir="rtl" rows={2} defaultValue={b?.subtitleAr} className={`${inputCls} h-auto py-2.5`} />
               </Field>
             </Grid>
-            <Grid>
-              <Field label="Button (EN)">
-                <input name="ctaEn" defaultValue={b?.ctaEn} placeholder="Shop now" className={inputCls} />
-              </Field>
-              <Field label="Button (AR)">
-                <input name="ctaAr" dir="rtl" defaultValue={b?.ctaAr} placeholder="تسوّق الآن" className={inputCls} />
-              </Field>
-            </Grid>
-            <Field label="Links to" hint="A page on the store without the language, e.g. /p/iphone-18-pro, /c/watches or /b/apple">
-              <input name="link" defaultValue={b?.link} placeholder="/p/iphone-18-pro" className={inputCls} />
-            </Field>
           </div>
         </Card>
+        <BannerButtons
+          initialSlot={b?.slot ?? "hero"}
+          targets={targets}
+          initial={{
+            ctaEn: b?.ctaEn ?? "",
+            ctaAr: b?.ctaAr ?? "",
+            link: b?.link ?? "",
+            // New hero slides start with a main button only.
+            cta2En: b?.cta2En ?? "",
+            cta2Ar: b?.cta2Ar ?? "",
+            link2: b?.link2 ?? "",
+          }}
+        />
         <Card title="Images">
           <div className="flex flex-col gap-3">
             <Grid>

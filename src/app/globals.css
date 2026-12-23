@@ -15,7 +15,8 @@
   --color-accent: #c5a15b;
   /* Darker gold, readable on white and visible on black (focus rings, small gold text on light) */
   --color-accent-ink: #7f6126;
-  --color-wa: #1f8a4c;
+  /* WhatsApp green, darkened so white button text meets WCAG AA (4.97:1) */
+  --color-wa: #1c8045;
   --color-ok: #cdefd9;
   --color-warn: #fff1c7;
   --color-bad: #fde7dc;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { adminBanner } from "@/lib/admin-data";
+import { adminBanner, adminLinkTargets } from "@/lib/admin-data";
 import { MANAGERS, requireStaff } from "@/lib/auth";
 import { LoadingPanel, PageHeader } from "@/components/admin/ui";
 import { BannerForm } from "../banner-form";
@@ -21,7 +21,7 @@ export default function EditBannerPage({ params }: PageProps<"/admin/banners/[id
 
 async function Editor({ params }: { params: PageProps<"/admin/banners/[id]">["params"] }) {
   await requireStaff(MANAGERS);
-  const banner = await adminBanner(Number((await params).id));
+  const [banner, targets] = await Promise.all([adminBanner(Number((await params).id)), adminLinkTargets()]);
   if (!banner) notFound();
-  return <BannerForm banner={banner} />;
+  return <BannerForm banner={banner} targets={targets} />;
 }

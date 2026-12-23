@@ -13,13 +13,25 @@ export function pick(lang: Locale, en: string, ar?: string | null) {
 /** Path helper: href("ar", "/p/iphone") -> "/ar/p/iphone" */
 export const href = (lang: Locale, path = "/") => `/${lang}${path === "/" ? "" : path}`;
 
+export const isExternalLink = (link: string) => /^https?:\/\//i.test(link);
+
+/**
+ * Turns a banner link saved in the admin into a URL for this language:
+ * "/p/iphone" -> "/ar/p/iphone", "/#services" -> "/ar#services", external links unchanged.
+ */
+export function storeLink(lang: Locale, link: string) {
+  if (!link) return href(lang);
+  if (isExternalLink(link)) return link;
+  if (link.startsWith("/#")) return `${href(lang)}${link.slice(1)}`;
+  return href(lang, link);
+}
+
 const en = {
   meta: {
     title: "Roush Mobile Phones — phones, gadgets, repairs & trade-ins in RAK and UAQ",
     description:
-      "Shop iPhone, Samsung, Huawei and more at Roush in Ras Al Khaimah and Umm Al Quwain. Pay in 4 with tabby or tamara, free UAE delivery over AED 100, repairs and trade-ins in store.",
+      "Shop iPhone, Samsung, Huawei and more at Roush in Ras Al Khaimah and Umm Al Quwain. UAE delivery, click & collect, repairs and trade-ins in store.",
   },
-  bar: ["Free delivery on orders over AED 100", "Pay in 4 with tabby or tamara", "Cash on delivery available"],
   waUs: "WhatsApp us",
   search: "Search iPhone, AirPods, Huawei Watch…",
   searchLabel: "Search products",
@@ -30,7 +42,6 @@ const en = {
   brands: "Brands",
   repairServices: "Repair & services",
   tradeIn: "Trade in your phone",
-  tradeSave: "Trade in & save",
   prevBanner: "Previous banner",
   nextBanner: "Next banner",
   showBanner: "Show banner",
@@ -59,12 +70,6 @@ const en = {
     { title: "Software & data recovery", sub: "Updates, unlocks and getting your photos back.", cta: "Ask us" },
     { title: "Customization", sub: "Skins, engraving and accessories set up in store.", cta: "See options" },
     { title: "Warranty support", sub: "We handle the claim for anything you bought here.", cta: "Start a claim" },
-  ],
-  trust: [
-    { title: "Free UAE delivery", sub: "On every order over AED 100" },
-    { title: "Pay in 4, interest-free", sub: "With tabby or tamara" },
-    { title: "Cash on delivery", sub: "Or pay by card" },
-    { title: "Real people, 24/7", sub: "Call or WhatsApp us any time" },
   ],
   visitStore: "Visit a Roush store",
   openHours: "Open",
@@ -99,7 +104,9 @@ const en = {
   inStock: "In stock",
   onlyLeft: (n: number) => `Only ${n} left`,
   outOfStock: "Out of stock — ask us",
-  deliveryNote: "Free delivery across the UAE · or click & collect from a store",
+  /** Product page delivery line; `free` is the free-delivery amount ("100"), "0" for always free, or null for none. */
+  deliveryNote: (free: string | null) =>
+    free == null ? "UAE delivery · or click & collect from a store" : free === "0" ? "Free delivery across the UAE · or click & collect from a store" : `Free UAE delivery over AED ${free} · or click & collect from a store`,
   getPrice: "Get today's price on WhatsApp",
   callStore: "Call the store",
   questions: "Questions? Ask us on WhatsApp",
@@ -115,7 +122,7 @@ const en = {
   qtyUp: "Increase quantity",
   howWant: "How do you want it?",
   delivery: "Home delivery",
-  deliverySub: "Free on orders over AED 100",
+  deliverySub: (free: string | null) => (free == null ? "Delivery fee confirmed on WhatsApp" : free === "0" ? "Free on every order" : `Free on orders over AED ${free}`),
   collect: "Click & collect",
   collectSub: "Pick up from a Roush store — free",
   collectFrom: "Collect from",
@@ -149,9 +156,8 @@ const ar: Dict = {
   meta: {
     title: "روش للهواتف المتحركة — هواتف وأجهزة وصيانة واستبدال في رأس الخيمة وأم القيوين",
     description:
-      "تسوّق آيفون وسامسونج وهواوي وغيرها من روش في رأس الخيمة وأم القيوين. قسّط على 4 دفعات مع تابي أو تمارا، توصيل مجاني داخل الإمارات للطلبات فوق 100 درهم، وصيانة واستبدال في الفرع.",
+      "تسوّق آيفون وسامسونج وهواوي وغيرها من روش في رأس الخيمة وأم القيوين. توصيل داخل الإمارات، استلام من الفرع، وصيانة واستبدال في الفرع.",
   },
-  bar: ["توصيل مجاني للطلبات فوق 100 درهم", "قسّط على 4 دفعات مع تابي أو تمارا", "الدفع عند الاستلام متاح"],
   waUs: "تواصل عبر واتساب",
   search: "ابحث عن آيفون، إيربودز، ساعة هواوي…",
   searchLabel: "ابحث عن المنتجات",
@@ -162,7 +168,6 @@ const ar: Dict = {
   brands: "الماركات",
   repairServices: "الصيانة والخدمات",
   tradeIn: "استبدل هاتفك",
-  tradeSave: "استبدل ووفّر",
   prevBanner: "البانر السابق",
   nextBanner: "البانر التالي",
   showBanner: "عرض البانر",
@@ -191,12 +196,6 @@ const ar: Dict = {
     { title: "البرامج واستعادة البيانات", sub: "التحديثات وفك القفل واستعادة صورك.", cta: "اسألنا" },
     { title: "التخصيص", sub: "الملصقات والحفر وتركيب الإكسسوارات في الفرع.", cta: "شاهد الخيارات" },
     { title: "دعم الضمان", sub: "نتولى مطالبة الضمان لأي منتج اشتريته منا.", cta: "ابدأ المطالبة" },
-  ],
-  trust: [
-    { title: "توصيل مجاني داخل الإمارات", sub: "لكل طلب فوق 100 درهم" },
-    { title: "قسّط على 4 دفعات بدون فوائد", sub: "مع تابي أو تمارا" },
-    { title: "الدفع عند الاستلام", sub: "أو ادفع بالبطاقة" },
-    { title: "فريق حقيقي على مدار الساعة", sub: "اتصل بنا أو راسلنا عبر واتساب في أي وقت" },
   ],
   visitStore: "زر أحد فروع روش",
   openHours: "ساعات العمل",
@@ -231,7 +230,8 @@ const ar: Dict = {
   inStock: "متوفر",
   onlyLeft: (n: number) => `متبقي ${n} فقط`,
   outOfStock: "غير متوفر — اسألنا",
-  deliveryNote: "توصيل مجاني داخل الإمارات · أو استلم من أحد الفروع",
+  deliveryNote: (free: string | null) =>
+    free == null ? "توصيل داخل الإمارات · أو استلم من أحد الفروع" : free === "0" ? "توصيل مجاني داخل الإمارات · أو استلم من أحد الفروع" : `توصيل مجاني للطلبات فوق ${free} درهم · أو استلم من أحد الفروع`,
   getPrice: "اعرف سعر اليوم عبر واتساب",
   callStore: "اتصل بالفرع",
   questions: "لديك سؤال؟ راسلنا عبر واتساب",
@@ -247,7 +247,7 @@ const ar: Dict = {
   qtyUp: "زيادة الكمية",
   howWant: "كيف تريد استلام طلبك؟",
   delivery: "توصيل للمنزل",
-  deliverySub: "مجاني للطلبات فوق 100 درهم",
+  deliverySub: (free: string | null) => (free == null ? "يتم تأكيد رسوم التوصيل عبر واتساب" : free === "0" ? "مجاني لكل الطلبات" : `مجاني للطلبات فوق ${free} درهم`),
   collect: "استلم من الفرع",
   collectSub: "استلم من أحد فروع روش — مجاناً",
   collectFrom: "الاستلام من",

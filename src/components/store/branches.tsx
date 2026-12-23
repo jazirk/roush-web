@@ -1,9 +1,10 @@
-import { getBranches } from "@/lib/catalog";
+import { getBranches, getSettings } from "@/lib/catalog";
 import { getDict, pick, type Locale } from "@/lib/i18n";
-import { waLink } from "@/lib/site";
+import { waLink } from "@/lib/settings";
 
-export function BranchCards({ lang, branches }: { lang: Locale; branches: Awaited<ReturnType<typeof getBranches>> }) {
+export async function BranchCards({ lang, branches }: { lang: Locale; branches: Awaited<ReturnType<typeof getBranches>> }) {
   const d = getDict(lang);
+  const { whatsapp } = await getSettings();
   return (
     <div className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
       {branches.map((b) => {
@@ -20,7 +21,7 @@ export function BranchCards({ lang, branches }: { lang: Locale; branches: Awaite
                   {d.directions}
                 </a>
               )}
-              <a href={waLink(undefined, b.whatsapp || undefined)} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-xl border-[1.5px] border-ink px-4 text-sm font-semibold">
+              <a href={waLink(b.whatsapp || whatsapp)} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-xl border-[1.5px] border-ink px-4 text-sm font-semibold">
                 {d.waStore}
               </a>
             </div>

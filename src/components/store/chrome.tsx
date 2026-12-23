@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getBanners, getBranches, getCategories } from "@/lib/catalog";
+import { getBanners, getBranches, getCategories, getSettings } from "@/lib/catalog";
 import { getDict, href, pick, type Locale } from "@/lib/i18n";
-import { site, waLink } from "@/lib/site";
+import { telOf, waLink } from "@/lib/settings";
 import { PinIcon, WhatsAppIcon } from "@/components/icons";
 import { ArabicSuggestBar, CartButton, LangSwitch, SearchBox } from "./client";
 import { Container } from "./ui";
 
 export async function StoreHeader({ lang }: { lang: Locale }) {
   const d = getDict(lang);
-  const [cats, banners] = await Promise.all([getCategories(), getBanners()]);
+  const [cats, banners, settings] = await Promise.all([getCategories(), getBanners(), getSettings()]);
   const announcement = banners.announcement[0];
-  const bar = announcement ? [pick(lang, announcement.titleEn, announcement.titleAr), ...d.bar.slice(1)] : d.bar;
+  // A live announcement goes first, then the messages from Store settings (3 at most, no repeats).
+  const bar = [
+    ...new Set([...(announcement ? [pick(lang, announcement.titleEn, announcement.titleAr)] : []), ...settings.topBar.map((m) => pick(lang, m.en, m.ar))]),
+  ].slice(0, 3);
 
   return (
     <>
@@ -27,8 +30,8 @@ export async function StoreHeader({ lang }: { lang: Locale }) {
               </span>
             ))}
           </div>
-          <a href={waLink()} target="_blank" rel="noopener" className="hidden font-semibold text-accent sm:inline">
-            {d.waUs} · <span dir="ltr">{site.phone}</span>
+          <a href={waLink(settings.whatsapp)} target="_blank" rel="noopener" className="hidden font-semibold text-accent sm:inline">
+            {d.waUs} · <span dir="ltr">{settings.phone}</span>
           </a>
         </Container>
       </div>
@@ -71,7 +74,11 @@ export async function StoreHeader({ lang }: { lang: Locale }) {
 
 export async function StoreFooter({ lang }: { lang: Locale }) {
   const d = getDict(lang);
-  const [cats, branches] = await Promise.all([getCategories(), getBranches()]);
+  const [cats, branches, settings] = await Promise.all([getCategories(), getBranches(), getSettings()]);
+  const { payments } = settings;
+  const payLogos = [payments.tabby && "tabby", payments.tamara && "tamara", payments.card && "Visa", payments.card && "Mastercard", payments.cod && d.cod].filter(
+    (t): t is string => Boolean(t),
+  );
   return (
     <footer className="mt-16 bg-ink text-[#cfcfc9]">
       <Container className="grid gap-7 pt-12 pb-7 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
@@ -99,14 +106,16 @@ export async function StoreFooter({ lang }: { lang: Locale }) {
         </div>
         <div className="flex flex-col gap-2 text-sm">
           <div className="font-bold text-white">{d.footContact}</div>
-          <a href={`tel:${site.phoneTel}`} dir="ltr" className="self-start hover:text-white">
-            {site.phone}
+          <a href={`tel:${telOf(settings.phone)}`} dir="ltr" className="self-start hover:text-white">
+            {settings.phone}
           </a>
-          <a href={`mailto:${site.email}`} className="hover:text-white">
-            {site.email}
-          </a>
+          {settings.email && (
+            <a href={`mailto:${settings.email}`} className="hover:text-white">
+              {settings.email}
+            </a>
+          )}
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {["tabby", "tamara", "Visa", "Mastercard", d.cod].map((t) => (
+            {payLogos.map((t) => (
               <span key={t} className="rounded-md bg-[#2a2b2f] px-2 py-1 text-xs text-white">
                 {t}
               </span>
@@ -119,10 +128,11 @@ export async function StoreFooter({ lang }: { lang: Locale }) {
   );
 }
 
-export function WhatsAppFloat({ lang }: { lang: Locale }) {
+export async function WhatsAppFloat({ lang }: { lang: Locale }) {
+  const { whatsapp } = await getSettings();
   return (
     <a
-      href={waLink()}
+      href={waLink(whatsapp)}
       target="_blank"
       rel="noopener"
       aria-label={getDict(lang).chatWa}

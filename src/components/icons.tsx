@@ -1,3 +1,4 @@
+import type { TrustIcon } from "@/lib/settings";
 import type { SVGProps } from "react";
 
 /** Outline device drawings used until real product photos are uploaded (64×64 grid). */
@@ -74,12 +75,24 @@ export const ChevronIcon = (p: IconProps) => (
   </svg>
 );
 
-export const TRUST_ICONS = [
-  "M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  "M3 6h18v12H3zM3 10h18M7 15h4",
-  "M4 7h16v10H4zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 10v.01M17 14v.01",
-  "M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3M4 12v4a2 2 0 0 0 2 2h1v-6H4",
-];
+/** Icons staff can choose for trust strip items (Admin → Store settings). */
+export const TRUST_ICONS: Record<TrustIcon, string> = {
+  delivery: "M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  card: "M3 6h18v12H3zM3 10h18M7 15h4",
+  cash: "M4 7h16v10H4zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 10v.01M17 14v.01",
+  support: "M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3M4 12v4a2 2 0 0 0 2 2h1v-6H4",
+  shield: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5",
+  store: "M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M10 20v-5h4v5",
+};
+
+export const TRUST_ICON_LABELS: Record<TrustIcon, string> = {
+  delivery: "Delivery van",
+  card: "Card / instalments",
+  cash: "Cash",
+  support: "Support headset",
+  shield: "Warranty shield",
+  store: "Store",
+};
 
 export const SERVICE_ICONS = [
   "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z",

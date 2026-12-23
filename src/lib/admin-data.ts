@@ -113,3 +113,28 @@ export async function adminStaff() {
     .leftJoin(branches, eq(staff.branchId, branches.id))
     .orderBy(asc(staff.id));
 }
+
+export type LinkTarget = { value: string; label: string };
+
+/** Suggestions for banner "Goes to" fields, so staff can pick a page instead of typing a URL. */
+export async function adminLinkTargets(): Promise<LinkTarget[]> {
+  const db = await getDb();
+  const [cats, brandRows, productRows] = await Promise.all([
+    db.select({ slug: categories.slug, name: categories.nameEn }).from(categories).orderBy(asc(categories.sort), asc(categories.id)),
+    db.select({ slug: brands.slug, name: brands.name }).from(brands).orderBy(asc(brands.sort), asc(brands.id)),
+    db
+      .select({ slug: products.slug, name: products.nameEn })
+      .from(products)
+      .where(eq(products.status, "active"))
+      .orderBy(desc(products.featured), asc(products.nameEn)),
+  ]);
+  return [
+    { value: "/", label: "Homepage" },
+    { value: "/#services", label: "Homepage → Services (repairs & trade-in)" },
+    { value: "/stores", label: "Our stores" },
+    { value: "/brands", label: "All brands" },
+    ...cats.map((c) => ({ value: `/c/${c.slug}`, label: `Category: ${c.name}` })),
+    ...brandRows.map((b) => ({ value: `/b/${b.slug}`, label: `Brand: ${b.name}` })),
+    ...productRows.map((p) => ({ value: `/p/${p.slug}`, label: `Product: ${p.name}` })),
+  ];
+}

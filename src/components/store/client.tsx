@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
-import { getDict, href, type Locale } from "@/lib/i18n";
+import { Suspense, useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { getDict, href, isExternalLink, type Locale } from "@/lib/i18n";
 import { BagIcon, SearchIcon } from "@/components/icons";
 import { useCart, type CartItem } from "./cart";
 
@@ -265,12 +265,15 @@ type Slide = {
   title: string;
   subtitle: string;
   cta: string;
+  /** Already resolved for the current language (see storeLink). */
   link: string;
+  cta2: string;
+  link2: string;
   imageDesktop: string | null;
   imageMobile: string | null;
 };
 
-export function HeroSlider({ lang, slides, tradeHref }: { lang: Locale; slides: Slide[]; tradeHref: string }) {
+export function HeroSlider({ lang, slides }: { lang: Locale; slides: Slide[] }) {
   const d = getDict(lang);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -321,16 +324,20 @@ export function HeroSlider({ lang, slides, tradeHref }: { lang: Locale; slides: 
           <span className="text-[13px] font-bold tracking-[0.14em] text-accent">{s.eyebrow}</span>
           <h1 className="font-display text-[40px] leading-none font-bold tracking-tight sm:text-[60px]">{s.title}</h1>
           <p className="text-base leading-relaxed text-[#cfcfc9] sm:text-lg">{s.subtitle}</p>
-          <div className="mt-1 flex flex-wrap gap-2.5 sm:mt-2 sm:gap-3">
-            {s.cta && (
-              <Link href={href(lang, s.link || "/")} className="inline-flex h-12 items-center rounded-2xl bg-accent px-5 text-[15px] font-bold text-ink sm:h-[52px] sm:px-6 sm:text-base">
-                {s.cta}
-              </Link>
-            )}
-            <Link href={tradeHref} className="inline-flex h-12 items-center rounded-2xl border-[1.5px] border-[#6b6b66] bg-ink/40 px-4 text-[15px] font-semibold sm:h-[52px] sm:px-5 sm:text-base">
-              {d.tradeSave}
-            </Link>
-          </div>
+          {(s.cta || s.cta2) && (
+            <div className="mt-1 flex flex-wrap gap-2.5 sm:mt-2 sm:gap-3">
+              {s.cta && (
+                <SlideLink to={s.link} className="inline-flex h-12 items-center rounded-2xl bg-accent px-5 text-[15px] font-bold text-ink sm:h-[52px] sm:px-6 sm:text-base">
+                  {s.cta}
+                </SlideLink>
+              )}
+              {s.cta2 && (
+                <SlideLink to={s.link2} className="inline-flex h-12 items-center rounded-2xl border-[1.5px] border-[#6b6b66] bg-ink/40 px-4 text-[15px] font-semibold sm:h-[52px] sm:px-5 sm:text-base">
+                  {s.cta2}
+                </SlideLink>
+              )}
+            </div>
+          )}
         </div>
       </div>
       {n > 1 && (
@@ -358,5 +365,21 @@ export function HeroSlider({ lang, slides, tradeHref }: { lang: Locale; slides: 
         </div>
       )}
     </section>
+  );
+}
+
+/** Store pages use client-side navigation; links to other websites open in a new tab. */
+function SlideLink({ to, className, children }: { to: string; className: string; children: ReactNode }) {
+  if (isExternalLink(to)) {
+    return (
+      <a href={to} target="_blank" rel="noopener" className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={to} className={className}>
+      {children}
+    </Link>
   );
 }

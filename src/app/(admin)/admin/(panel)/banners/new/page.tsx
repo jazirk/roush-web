@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { adminLinkTargets } from "@/lib/admin-data";
 import { MANAGERS, requireStaff } from "@/lib/auth";
 import { LoadingPanel, PageHeader } from "@/components/admin/ui";
 import { BannerForm } from "../banner-form";
@@ -19,5 +20,5 @@ export default function NewBannerPage() {
 
 async function Guarded() {
   await requireStaff(MANAGERS);
-  return <BannerForm />;
+  return <BannerForm targets={await adminLinkTargets()} />;
 }

@@ -7,7 +7,8 @@ import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { createSession, destroySession, hashPassword, MANAGERS, requireStaff, verifyLogin } from "@/lib/auth";
 import { parseAedToFils } from "@/lib/money";
-import { slugify } from "@/lib/site";
+import { normalizeStoreLink, slugify } from "@/lib/site";
+import { readSettings, settingsSchema } from "@/lib/settings";
 import { uploadAll, uploadImage, UploadError } from "@/lib/storage";
 
 export type ActionState = { ok?: string; error?: string } | undefined;
@@ -276,6 +277,23 @@ export async function saveBanner(_: ActionState, fd: FormData): Promise<ActionSt
   if (!titleEn) return { error: "Add a headline." };
   const slot = (["hero", "side", "announcement"].includes(str(fd, "slot")) ? str(fd, "slot") : "hero") as "hero" | "side" | "announcement";
   const theme = (["dark", "light", "accent"].includes(str(fd, "theme")) ? str(fd, "theme") : "dark") as "dark" | "light" | "accent";
+
+  // Buttons: empty text = no button. Arabic falls back to English on the store.
+  let ctaEn = str(fd, "ctaEn");
+  let ctaAr = str(fd, "ctaAr");
+  let link = normalizeStoreLink(str(fd, "link"));
+  // The second button only exists on hero slides.
+  let cta2En = slot === "hero" ? str(fd, "cta2En") : "";
+  let cta2Ar = slot === "hero" ? str(fd, "cta2Ar") : "";
+  let link2 = slot === "hero" ? normalizeStoreLink(str(fd, "link2")) : "";
+  if (!ctaEn && ctaAr) return { error: "Add the English text for the main button (Arabic is optional)." };
+  if (!cta2En && cta2Ar) return { error: "Add the English text for the second button (Arabic is optional)." };
+  if (cta2En && !link2) return { error: "Add where the second button goes, or clear its text to hide it." };
+  if (slot === "hero" && ctaEn && !link) return { error: "Add where the main button goes, or clear its text to hide it." };
+  // A lone outline button looks unfinished: if only the second one is filled in, make it the main one.
+  if (cta2En && !ctaEn) {
+    [ctaEn, ctaAr, link, cta2En, cta2Ar, link2] = [cta2En, cta2Ar, link2, "", "", ""];
+  }
   try {
     const desk = fd.get("imageDesktop");
     const mob = fd.get("imageMobile");
@@ -290,9 +308,12 @@ export async function saveBanner(_: ActionState, fd: FormData): Promise<ActionSt
       eyebrowAr: str(fd, "eyebrowAr"),
       subtitleEn: str(fd, "subtitleEn"),
       subtitleAr: str(fd, "subtitleAr"),
-      ctaEn: str(fd, "ctaEn"),
-      ctaAr: str(fd, "ctaAr"),
-      link: str(fd, "link"),
+      ctaEn,
+      ctaAr,
+      link,
+      cta2En,
+      cta2Ar,
+      link2,
       active: bool(fd, "active"),
       startsAt: dateOrNull(fd, "startsAt"),
       endsAt: dateOrNull(fd, "endsAt"),
@@ -423,4 +444,57 @@ export async function changePassword(_: ActionState, fd: FormData): Promise<Acti
   const db = await getDb();
   await db.update(schema.staff).set({ passwordHash: await hashPassword(next) }).where(eq(schema.staff.id, me.id));
   return { ok: "Password changed." };
+}
+
+// ───────────────────────────── Store settings ─────────────────────────────
+
+export async function saveSettings(_: ActionState, fd: FormData): Promise<ActionState> {
+  const me = await requireStaff(MANAGERS);
+  const db = await getDb();
+  const [row] = await db.select({ data: schema.storeSettings.data }).from(schema.storeSettings).limit(1);
+  const current = readSettings(row?.data);
+
+  const offerFree = bool(fd, "freeDelivery");
+  const freeDeliveryFils = offerFree ? parseAedToFils(fd.get("freeDeliveryAed")) : null;
+  if (offerFree && freeDeliveryFils == null) return { error: "Add the order amount for free delivery (use 0 for always free), or untick free delivery." };
+
+  const next = {
+    // Contact details decide where orders and enquiries go, so only owners can change them.
+    phone: me.role === "owner" ? str(fd, "phone") : current.phone,
+    whatsapp: me.role === "owner" ? str(fd, "whatsapp").replace(/\D/g, "") : current.whatsapp,
+    email: me.role === "owner" ? str(fd, "email") : current.email,
+    freeDeliveryFils,
+    // Empty rows are dropped, so staff hide an item by clearing its text.
+    topBar: [0, 1, 2]
+      .map((i) => ({ en: str(fd, `topBar.${i}.en`), ar: str(fd, `topBar.${i}.ar`) }))
+      .filter((m) => m.en || m.ar),
+    trust: [0, 1, 2, 3]
+      .map((i) => ({
+        icon: str(fd, `trust.${i}.icon`),
+        titleEn: str(fd, `trust.${i}.titleEn`),
+        titleAr: str(fd, `trust.${i}.titleAr`),
+        subEn: str(fd, `trust.${i}.subEn`),
+        subAr: str(fd, `trust.${i}.subAr`),
+      }))
+      .filter((t) => t.titleEn || t.titleAr),
+    payments: { tabby: bool(fd, "pay.tabby"), tamara: bool(fd, "pay.tamara"), card: bool(fd, "pay.card"), cod: bool(fd, "pay.cod") },
+  };
+
+  if (next.topBar.some((m) => !m.en)) return { error: "Each top bar message needs English text (Arabic is optional)." };
+  if (next.trust.some((t) => !t.titleEn)) return { error: "Each trust strip item needs an English title (Arabic is optional)." };
+  if (!Object.values(next.payments).some(Boolean)) return { error: "Keep at least one payment option switched on." };
+
+  const parsed = settingsSchema.safeParse(next);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  try {
+    await db
+      .insert(schema.storeSettings)
+      .values({ id: 1, data: parsed.data, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: schema.storeSettings.id, set: { data: parsed.data, updatedAt: new Date() } });
+    refreshStore();
+  } catch (err) {
+    return fail(err);
+  }
+  return { ok: "Settings saved. The store is updated." };
 }

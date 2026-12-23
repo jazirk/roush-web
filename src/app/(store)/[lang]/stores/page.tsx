@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { getBranches } from "@/lib/catalog";
+import { getBranches, getSettings } from "@/lib/catalog";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { alternates } from "@/lib/seo";
+import { telOf } from "@/lib/settings";
 import { site } from "@/lib/site";
 import { BranchCards } from "@/components/store/branches";
 import { Breadcrumbs, Container, SectionTitle } from "@/components/store/ui";
@@ -19,14 +20,14 @@ export default async function StoresPage({ params }: PageProps<"/[lang]/stores">
   const { lang: raw } = await params;
   const lang: Locale = isLocale(raw) ? raw : "en";
   const d = getDict(lang);
-  const branches = await getBranches();
+  const [branches, settings] = await Promise.all([getBranches(), getSettings()]);
 
   // Local business data for each branch, so Google can show it for "near me" searches.
   const jsonLd = branches.map((b) => ({
     "@context": "https://schema.org",
     "@type": "MobilePhoneStore",
     name: `${site.name} — ${b.nameEn}`,
-    telephone: b.phone || site.phoneTel,
+    telephone: b.phone || telOf(settings.phone),
     url: `${site.url}/${lang}/stores`,
     address: { "@type": "PostalAddress", streetAddress: b.addressEn, addressRegion: b.emirateEn, addressCountry: "AE" },
     openingHours: b.hoursEn || undefined,

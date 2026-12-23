@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getAllSlugs, getProduct, getProducts } from "@/lib/catalog";
+import { getAllSlugs, getProduct, getProducts, getSettings } from "@/lib/catalog";
 import { getDict, isLocale, pick, type Locale } from "@/lib/i18n";
 import { effectivePrice, quarter } from "@/lib/money";
 import { alternates } from "@/lib/seo";
-import { site, waLink } from "@/lib/site";
+import { freeDeliveryLabel, telOf, waLink } from "@/lib/settings";
+import { site } from "@/lib/site";
 import { DeviceArt } from "@/components/icons";
 import { ProductBuyBox } from "@/components/store/client";
 import { ProductSkeleton } from "@/components/store/skeletons";
@@ -54,7 +55,8 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
   const priced = !p.priceOnEnquiry && price != null;
   const description = pick(lang, p.descriptionEn, p.descriptionAr);
   const totalStock = data.stock.reduce((n, s) => n + s.qty, 0);
-  const wa = waLink(lang === "ar" ? `مرحباً روش، ما أفضل سعر لـ ${name}؟` : `Hi Roush, what is your best price for the ${name}?`);
+  const settings = await getSettings();
+  const wa = waLink(settings.whatsapp, lang === "ar" ? `مرحباً روش، ما أفضل سعر لـ ${name}؟` : `Hi Roush, what is your best price for the ${name}?`);
   const related = (await getProducts({ category: data.categorySlug ?? undefined, limit: 5 })).filter((r) => r.slug !== slug).slice(0, 4);
 
   const jsonLd = {
@@ -119,16 +121,20 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
 
             <div>
               <PriceLines p={p} lang={lang} size="page" />
-              {priced && (
+              {priced && (settings.payments.tabby || settings.payments.tamara) && (
                 <div className="mt-2.5 flex flex-col gap-2">
-                  <div className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
-                    <span className="rounded-md bg-[#3bffc1] px-2 py-0.5 text-xs font-extrabold text-ink">tabby</span>
-                    <span>{d.tabbyLong(quarter(price!))}</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
-                    <span className="rounded-md bg-[#f3d9c8] px-2 py-0.5 text-xs font-extrabold text-ink">tamara</span>
-                    <span>{d.tamaraLine}</span>
-                  </div>
+                  {settings.payments.tabby && (
+                    <div className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
+                      <span className="rounded-md bg-[#3bffc1] px-2 py-0.5 text-xs font-extrabold text-ink">tabby</span>
+                      <span>{d.tabbyLong(quarter(price!))}</span>
+                    </div>
+                  )}
+                  {settings.payments.tamara && (
+                    <div className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
+                      <span className="rounded-md bg-[#f3d9c8] px-2 py-0.5 text-xs font-extrabold text-ink">tamara</span>
+                      <span>{d.tamaraLine}</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -153,7 +159,7 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
                   <span className="font-semibold">{s.qty === 0 ? d.outOfStock : s.qty <= 3 ? d.onlyLeft(s.qty) : d.inStock}</span>
                 </div>
               ))}
-              <div className="border-t border-tile pt-2.5 text-sm text-muted-2">{d.deliveryNote}</div>
+              <div className="border-t border-tile pt-2.5 text-sm text-muted-2">{d.deliveryNote(freeDeliveryLabel(settings))}</div>
             </div>
 
             {!priced && (
@@ -161,7 +167,7 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
                 <a href={wa} target="_blank" rel="noopener" className="flex h-14 flex-[1_1_220px] items-center justify-center rounded-2xl bg-wa text-base font-bold text-white">
                   {d.getPrice}
                 </a>
-                <a href={`tel:${site.phoneTel}`} className="flex h-14 flex-[1_1_160px] items-center justify-center rounded-2xl border-[1.5px] border-ink text-base font-bold">
+                <a href={`tel:${telOf(settings.phone)}`} className="flex h-14 flex-[1_1_160px] items-center justify-center rounded-2xl border-[1.5px] border-ink text-base font-bold">
                   {d.callStore}
                 </a>
               </div>

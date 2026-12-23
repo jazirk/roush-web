@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getBanners, getBranches, getBrands, getCategories, getProducts } from "@/lib/catalog";
-import { getDict, href, isLocale, pick, type Locale } from "@/lib/i18n";
-import { waLink } from "@/lib/site";
+import { getBanners, getBranches, getBrands, getCategories, getProducts, getSettings } from "@/lib/catalog";
+import { getDict, href, isLocale, pick, storeLink, type Locale } from "@/lib/i18n";
+import { waLink } from "@/lib/settings";
 import { DeviceArt, PathIcon, SERVICE_ICONS, TRUST_ICONS } from "@/components/icons";
 import { HeroSlider } from "@/components/store/client";
 import { Container, ProductGrid, SectionTitle } from "@/components/store/ui";
@@ -12,14 +12,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang: raw } = await params;
   const lang: Locale = isLocale(raw) ? raw : "en";
   const d = getDict(lang);
-  const [banners, cats, brands, trending, branches] = await Promise.all([
+  const [banners, cats, brands, trending, branches, settings] = await Promise.all([
     getBanners(),
     getCategories(),
     getBrands(),
     getProducts({ featured: true, limit: 10 }),
     getBranches(),
+    getSettings(),
   ]);
-  const services = `${href(lang)}#services`;
 
   const slides = banners.hero.map((b) => ({
     id: b.id,
@@ -27,7 +27,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     title: pick(lang, b.titleEn, b.titleAr),
     subtitle: pick(lang, b.subtitleEn, b.subtitleAr),
     cta: pick(lang, b.ctaEn, b.ctaAr),
-    link: b.link,
+    link: storeLink(lang, b.link),
+    cta2: pick(lang, b.cta2En, b.cta2Ar),
+    link2: storeLink(lang, b.link2),
     imageDesktop: b.imageDesktop,
     imageMobile: b.imageMobile,
   }));
@@ -36,7 +38,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <main>
       {/* Hero + side offers */}
       <Container className="flex flex-wrap gap-5 pt-6">
-        <HeroSlider lang={lang} slides={slides} tradeHref={services} />
+        <HeroSlider lang={lang} slides={slides} />
         {banners.side.length > 0 && (
           <div className="flex flex-[1_1_320px] flex-col gap-5">
             {banners.side.map((b) => {
@@ -48,7 +50,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     : "bg-sand text-ink";
               const gold = b.theme === "accent";
               return (
-                <Link key={b.id} href={b.link.startsWith("/#") ? `${href(lang)}${b.link.slice(1)}` : href(lang, b.link || "/")} className={`relative flex flex-[1_0_auto] flex-col gap-2 overflow-hidden rounded-3xl p-7 sm:p-8 ${theme}`}>
+                <Link key={b.id} href={storeLink(lang, b.link)} className={`relative flex flex-[1_0_auto] flex-col gap-2 overflow-hidden rounded-3xl p-7 sm:p-8 ${theme}`}>
                   {b.imageDesktop && <Image src={b.imageDesktop} alt="" fill sizes="420px" className="object-cover opacity-90" />}
                   <span className={`relative text-[13px] font-bold tracking-[0.12em] ${gold ? "text-accent" : "opacity-80"}`}>{pick(lang, b.eyebrowEn, b.eyebrowAr)}</span>
                   <h2 className={`relative font-display text-[30px] leading-[1.05] font-bold ${gold ? "text-accent" : ""}`}>{pick(lang, b.titleEn, b.titleAr)}</h2>
@@ -65,22 +67,24 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         )}
       </Container>
 
-      {/* Trust strip */}
+      {/* Trust strip (Admin → Store settings) */}
+      {settings.trust.length > 0 && (
       <Container className="pt-5">
         <ul className="grid rounded-[20px] border border-line bg-white [grid-template-columns:repeat(auto-fit,minmax(230px,1fr))]">
-          {d.trust.map((t, i) => (
-            <li key={t.title} className="flex items-start gap-3.5 px-6 py-5">
+          {settings.trust.map((t, i) => (
+            <li key={i} className="flex items-start gap-3.5 px-6 py-5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ground">
-                <PathIcon d={TRUST_ICONS[i]} size={22} />
+                <PathIcon d={TRUST_ICONS[t.icon]} size={22} />
               </span>
               <span>
-                <span className="block text-[15px] font-bold">{t.title}</span>
-                <span className="mt-0.5 block text-sm text-muted">{t.sub}</span>
+                <span className="block text-[15px] font-bold">{pick(lang, t.titleEn, t.titleAr)}</span>
+                {(t.subEn || t.subAr) && <span className="mt-0.5 block text-sm text-muted">{pick(lang, t.subEn, t.subAr)}</span>}
               </span>
             </li>
           ))}
         </ul>
       </Container>
+      )}
 
       {/* Categories */}
       <Container className="pt-14">
@@ -144,7 +148,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <span className="text-[13px] font-bold tracking-[0.14em] text-accent">{d.moreThanStore}</span>
               <h2 className="mt-2 font-display text-[32px] leading-[1.05] font-bold sm:text-[40px]">{d.servicesTitle}</h2>
             </div>
-            <a href={waLink()} target="_blank" rel="noopener" className="inline-flex h-12 items-center rounded-2xl bg-accent px-5 text-[15px] font-bold text-ink">
+            <a href={waLink(settings.whatsapp)} target="_blank" rel="noopener" className="inline-flex h-12 items-center rounded-2xl bg-accent px-5 text-[15px] font-bold text-ink">
               {d.chatWa}
             </a>
           </div>
@@ -154,7 +158,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 <PathIcon d={SERVICE_ICONS[i]} size={28} className="text-accent" />
                 <div className="text-[17px] font-bold">{s.title}</div>
                 <div className="flex-1 text-sm leading-relaxed text-[#bdbdb7]">{s.sub}</div>
-                <a href={waLink(s.title)} target="_blank" rel="noopener" className="text-sm font-semibold">
+                <a href={waLink(settings.whatsapp, s.title)} target="_blank" rel="noopener" className="text-sm font-semibold">
                   {s.cta} {lang === "ar" ? "←" : "→"}
                 </a>
               </div>
@@ -177,7 +181,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <p className="mt-2 text-base text-muted-2">{d.dealsSub}</p>
           </div>
           <a
-            href={waLink(lang === "ar" ? "أرغب في تلقي عروض روش عبر واتساب" : "Please add me to Roush deal drops")}
+            href={waLink(settings.whatsapp, lang === "ar" ? "أرغب في تلقي عروض روش عبر واتساب" : "Please add me to Roush deal drops")}
             target="_blank"
             rel="noopener"
             className="inline-flex h-[50px] items-center rounded-2xl bg-ink px-5.5 text-[15px] font-bold text-white"

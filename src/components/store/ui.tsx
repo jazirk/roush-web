@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CardProduct } from "@/lib/catalog";
+import { getSettings, type CardProduct } from "@/lib/catalog";
 import { getDict, href, pick, type Locale } from "@/lib/i18n";
 import { aed, effectivePrice, quarter } from "@/lib/money";
-import { waLink } from "@/lib/site";
+import { waLink } from "@/lib/settings";
 import { DeviceArt } from "@/components/icons";
 import { AddToCartButton } from "./client";
 
@@ -29,8 +29,9 @@ export function ProductMedia({
   );
 }
 
-export function PriceLines({ p, lang, size = "card" }: { p: Pick<CardProduct, "priceFils" | "salePriceFils" | "priceOnEnquiry">; lang: Locale; size?: "card" | "page" }) {
+export async function PriceLines({ p, lang, size = "card" }: { p: Pick<CardProduct, "priceFils" | "salePriceFils" | "priceOnEnquiry">; lang: Locale; size?: "card" | "page" }) {
   const d = getDict(lang);
+  const { payments } = await getSettings();
   const price = effectivePrice(p);
   if (p.priceOnEnquiry || price == null) {
     return (
@@ -48,13 +49,14 @@ export function PriceLines({ p, lang, size = "card" }: { p: Pick<CardProduct, "p
           <s className={`font-medium text-muted ${size === "page" ? "text-xl" : "text-sm"}`}>{aed(p.priceFils, lang)}</s>
         )}
       </div>
-      {size === "card" && <div className="text-[13px] text-muted">{d.orTabby(quarter(price))}</div>}
+      {size === "card" && payments.tabby && <div className="text-[13px] text-muted">{d.orTabby(quarter(price))}</div>}
     </div>
   );
 }
 
-export function ProductCard({ p, lang }: { p: CardProduct; lang: Locale }) {
+export async function ProductCard({ p, lang }: { p: CardProduct; lang: Locale }) {
   const d = getDict(lang);
+  const { whatsapp } = await getSettings();
   const name = pick(lang, p.nameEn, p.nameAr);
   const badge = pick(lang, p.badgeEn, p.badgeAr);
   const price = effectivePrice(p);
@@ -77,7 +79,7 @@ export function ProductCard({ p, lang }: { p: CardProduct; lang: Locale }) {
         <AddToCartButton lang={lang} item={{ slug: p.slug, nameEn: p.nameEn, nameAr: p.nameAr, priceFils: price!, image: p.image, icon: p.icon }} />
       ) : (
         <a
-          href={waLink(lang === "ar" ? `مرحباً روش، ما أفضل سعر لـ ${name}؟` : `Hi Roush, what is your best price for the ${name}?`)}
+          href={waLink(whatsapp, lang === "ar" ? `مرحباً روش، ما أفضل سعر لـ ${name}؟` : `Hi Roush, what is your best price for the ${name}?`)}
           target="_blank"
           rel="noopener"
           className="flex h-11 items-center justify-center rounded-xl bg-wa text-sm font-bold text-white"
@@ -107,13 +109,14 @@ export function SectionTitle({ children, as: Tag = "h2" }: { children: React.Rea
   return <Tag className="font-display text-[28px] font-bold tracking-tight sm:text-[32px]">{children}</Tag>;
 }
 
-export function EmptyState({ lang }: { lang: Locale }) {
+export async function EmptyState({ lang }: { lang: Locale }) {
   const d = getDict(lang);
+  const { whatsapp } = await getSettings();
   return (
     <div className="rounded-[20px] border border-dashed border-[#bdbdb5] bg-white p-12 text-center text-muted-2">
       <div className="font-display text-[22px] font-bold text-ink">{d.noProductsTitle}</div>
       <p className="mt-2 mb-4 text-[15px]">{d.noProductsSub}</p>
-      <a href={waLink()} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-xl bg-ink px-5 font-semibold text-white">
+      <a href={waLink(whatsapp)} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-xl bg-ink px-5 font-semibold text-white">
         {d.askWa}
       </a>
     </div>

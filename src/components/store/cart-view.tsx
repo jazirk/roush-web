@@ -5,21 +5,22 @@ import Link from "next/link";
 import { useState } from "react";
 import { getDict, href, pick, type Locale } from "@/lib/i18n";
 import { aed, quarter } from "@/lib/money";
-import { waLink } from "@/lib/site";
+import { freeDeliveryLabel, PAYMENT_KEYS, waLink, type StoreSettings } from "@/lib/settings";
 import { DeviceArt } from "@/components/icons";
 import { useCart } from "./cart";
 
 type BranchOption = { id: number; nameEn: string; nameAr: string; emirateEn: string; emirateAr: string; whatsapp: string; clickCollect: boolean };
-type Pay = "tabby" | "tamara" | "card" | "cod";
-const FREE_DELIVERY_FILS = 10000;
+type Pay = (typeof PAYMENT_KEYS)[number];
+type CartSettings = Pick<StoreSettings, "whatsapp" | "freeDeliveryFils" | "payments">;
 
-export function CartView({ lang, branches }: { lang: Locale; branches: BranchOption[] }) {
+export function CartView({ lang, branches, settings }: { lang: Locale; branches: BranchOption[]; settings: CartSettings }) {
   const d = getDict(lang);
   const { items, ready, subtotalFils, setQty, clear } = useCart();
   const collectBranches = branches.filter((b) => b.clickCollect);
   const [fulfil, setFulfil] = useState<"delivery" | "collect">("delivery");
   const [branchId, setBranchId] = useState<number | undefined>(collectBranches[0]?.id);
-  const [pay, setPay] = useState<Pay>("tabby");
+  const payOptions = PAYMENT_KEYS.filter((k) => settings.payments[k]);
+  const [pay, setPay] = useState<Pay>(payOptions[0] ?? "cod");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
 
@@ -37,7 +38,7 @@ export function CartView({ lang, branches }: { lang: Locale; branches: BranchOpt
     );
   }
 
-  const freeDelivery = fulfil === "collect" || subtotalFils >= FREE_DELIVERY_FILS;
+  const freeDelivery = fulfil === "collect" || (settings.freeDeliveryFils != null && subtotalFils >= settings.freeDeliveryFils);
   const branch = branches.find((b) => b.id === branchId);
 
   const order = () => {
@@ -55,8 +56,8 @@ export function CartView({ lang, branches }: { lang: Locale; branches: BranchOpt
     ]
       .filter(Boolean)
       .join("\n");
-    const target = fulfil === "collect" && branch?.whatsapp ? branch.whatsapp : undefined;
-    window.open(waLink(text, target), "_blank", "noopener");
+    const target = fulfil === "collect" && branch?.whatsapp ? branch.whatsapp : settings.whatsapp;
+    window.open(waLink(target, text), "_blank", "noopener");
     clear();
   };
 
@@ -102,7 +103,7 @@ export function CartView({ lang, branches }: { lang: Locale; branches: BranchOpt
           <div className="flex flex-col gap-2">
             {(
               [
-                ["delivery", d.delivery, d.deliverySub],
+                ["delivery", d.delivery, d.deliverySub(freeDeliveryLabel(settings))],
                 ["collect", d.collect, d.collectSub],
               ] as const
             ).map(([v, label, sub]) => (
@@ -132,7 +133,7 @@ export function CartView({ lang, branches }: { lang: Locale; branches: BranchOpt
         <fieldset>
           <legend className="mb-2.5 text-[15px] font-bold">{d.payment}</legend>
           <div className="flex flex-col gap-2">
-            {(Object.keys(d.payOptions) as Pay[]).map((k) => (
+            {payOptions.map((k) => (
               <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-3.5 py-3 ${pay === k ? "border-ink" : "border-line"}`}>
                 <input type="radio" name="pay" checked={pay === k} onChange={() => setPay(k)} />
                 <span>

@@ -8,6 +8,7 @@
 import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, schema } from "@/db";
+import { readSettings } from "@/lib/settings";
 
 const { products, brands, categories, branches, banners, productStock } = schema;
 
@@ -210,4 +211,14 @@ export async function getAllSlugs() {
     db.select({ slug: brands.slug }).from(brands),
   ]);
   return { products: p, categories: c, brands: b };
+}
+
+/** Store-wide settings (contact, delivery, top bar, trust strip, payments). Defaults fill any gaps. */
+export async function getSettings() {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("hours");
+  const db = await getDb();
+  const [row] = await db.select({ data: schema.storeSettings.data }).from(schema.storeSettings).limit(1);
+  return readSettings(row?.data);
 }
