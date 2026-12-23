@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // 75 for photos (default), 90 for the logo so its edges stay crisp.
+    qualities: [75, 90],
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],

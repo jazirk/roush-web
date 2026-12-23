@@ -6,6 +6,7 @@ import { telOf, waLink } from "@/lib/settings";
 import { PinIcon, WhatsAppIcon } from "@/components/icons";
 import { ArabicSuggestBar, CartButton, LangSwitch, SearchBox } from "./client";
 import { Container } from "./ui";
+import { Logo } from "@/components/logo";
 
 export async function StoreHeader({ lang }: { lang: Locale }) {
   const d = getDict(lang);
@@ -37,9 +38,8 @@ export async function StoreHeader({ lang }: { lang: Locale }) {
       </div>
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <Container className="flex flex-wrap items-center gap-x-7 gap-y-3 py-3">
-          <Link href={href(lang)} aria-label="Roush — home" className="flex items-baseline gap-1.5" dir="ltr">
-            <span className="font-display text-[27px] font-extrabold tracking-[0.04em] [font-family:var(--font-montserrat)]">ROUSH</span>
-            <span className="inline-block h-2 w-2 rounded-full bg-accent" />
+          <Link href={href(lang)} aria-label="Roush Mobile Phones — home" className="flex items-center" dir="ltr">
+            <Logo height={40} priority />
           </Link>
           <SearchBox lang={lang} className="order-last basis-full sm:order-none sm:basis-auto" />
           <nav aria-label="Account" className="ms-auto flex items-center gap-1.5 sm:ms-0">
@@ -83,8 +83,8 @@ export async function StoreFooter({ lang }: { lang: Locale }) {
     <footer className="mt-16 bg-ink text-[#cfcfc9]">
       <Container className="grid gap-7 pt-12 pb-7 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
         <div>
-          <div className="font-display text-[26px] font-extrabold tracking-[0.04em] text-white [font-family:var(--font-montserrat)]" dir="ltr">
-            ROUSH
+          <div dir="ltr">
+            <Logo tone="light" height={44} />
           </div>
           <p className="mt-2.5 text-sm leading-relaxed">{d.footerTag}</p>
         </div>
