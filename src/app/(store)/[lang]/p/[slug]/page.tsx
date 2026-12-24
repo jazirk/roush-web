@@ -54,7 +54,6 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
   const price = effectivePrice(p);
   const priced = !p.priceOnEnquiry && price != null;
   const description = pick(lang, p.descriptionEn, p.descriptionAr);
-  const totalStock = data.stock.reduce((n, s) => n + s.qty, 0);
   const settings = await getSettings();
   const colors = toShopColors(lang, p.colorOptions);
   const related = (await getProducts({ category: data.categorySlug ?? undefined, limit: 5 })).filter((r) => r.slug !== slug).slice(0, 4);
@@ -72,7 +71,7 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
           "@type": "Offer",
           priceCurrency: "AED",
           price: (price! / 100).toFixed(2),
-          availability: totalStock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          availability: "https://schema.org/InStock",
           url: `${site.url}/${lang}/p/${slug}`,
           seller: { "@type": "Organization", name: site.name },
         }
@@ -131,17 +130,7 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
             />
 
             <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-4">
-              <div className="text-sm font-bold">{d.availability}</div>
-              {data.stock.map((s) => (
-                <div key={s.branchId} className="flex items-center gap-2.5 text-sm">
-                  <span className={`h-2.5 w-2.5 rounded-full ${s.qty === 0 ? "bg-[#c2410c]" : s.qty <= 3 ? "bg-[#c26a00]" : "bg-wa"}`} />
-                  <span className="flex-1">
-                    {pick(lang, s.nameEn, s.nameAr)}, {pick(lang, s.emirateEn, s.emirateAr)}
-                  </span>
-                  <span className="font-semibold">{s.qty === 0 ? d.outOfStock : s.qty <= 3 ? d.onlyLeft(s.qty) : d.inStock}</span>
-                </div>
-              ))}
-              <div className="border-t border-tile pt-2.5 text-sm text-muted-2">{d.deliveryNote(freeDeliveryLabel(settings))}</div>
+              <div className="text-sm text-muted-2">{d.deliveryNote(freeDeliveryLabel(settings))}</div>
             </div>
 
             <div className="rounded-2xl bg-sand p-4">
