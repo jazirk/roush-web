@@ -27,6 +27,11 @@ export const settingsSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{9,15}$/, "WhatsApp number: digits only with the country code, e.g. 971508683643."),
+  /** Digits only with country code. Product enquiries (prices, colours, stock) go here; empty = the WhatsApp number above. */
+  enquiryWhatsapp: z.union([
+    z.literal(""),
+    z.string().trim().regex(/^\d{9,15}$/, "Enquiry WhatsApp number: digits only with the country code, e.g. 971508684118."),
+  ]),
   email: z.union([z.literal(""), z.email("Check the email address.")]),
   /** Orders at or over this amount get free delivery. null = no free-delivery offer. */
   freeDeliveryFils: z.number().int().min(0).nullable(),
@@ -43,6 +48,7 @@ export type StoreSettings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: StoreSettings = {
   phone: "+971 50 868 3643",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "971508683643",
+  enquiryWhatsapp: "",
   email: "info@roush.ae",
   freeDeliveryFils: 10000,
   topBar: [
@@ -60,6 +66,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
 };
 
 /** Stored data → settings. Each field that is missing or invalid falls back to its default. */
+/** Where product enquiries go: the enquiry number when set, otherwise the main WhatsApp number. */
+export const enquiryWhatsapp = (s: Pick<StoreSettings, "whatsapp" | "enquiryWhatsapp">) => s.enquiryWhatsapp || s.whatsapp;
+
 export function readSettings(stored: unknown): StoreSettings {
   const raw = stored && typeof stored === "object" ? (stored as Record<string, unknown>) : {};
   const out = { ...DEFAULT_SETTINGS } as Record<string, unknown>;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getSettings, type CardProduct } from "@/lib/catalog";
 import { getDict, href, pick, type Locale } from "@/lib/i18n";
 import { aed, effectivePrice, quarter } from "@/lib/money";
-import { waLink } from "@/lib/settings";
+import { waLink, enquiryWhatsapp } from "@/lib/settings";
 import { DeviceArt } from "@/components/icons";
 import { AddToCartButton } from "./client";
 
@@ -56,7 +56,7 @@ export async function PriceLines({ p, lang, size = "card" }: { p: Pick<CardProdu
 
 export async function ProductCard({ p, lang }: { p: CardProduct; lang: Locale }) {
   const d = getDict(lang);
-  const { whatsapp } = await getSettings();
+  const whatsapp = enquiryWhatsapp(await getSettings());
   const name = pick(lang, p.nameEn, p.nameAr);
   const badge = pick(lang, p.badgeEn, p.badgeAr);
   const price = effectivePrice(p);
@@ -111,7 +111,7 @@ export function SectionTitle({ children, as: Tag = "h2" }: { children: React.Rea
 
 export async function EmptyState({ lang, askAbout }: { lang: Locale; askAbout?: string }) {
   const d = getDict(lang);
-  const { whatsapp } = await getSettings();
+  const whatsapp = enquiryWhatsapp(await getSettings());
   const message = askAbout ? d.askStock(askAbout) : undefined;
   return (
     <div className="rounded-[20px] border border-dashed border-[#bdbdb5] bg-white p-12 text-center text-muted-2">

@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAllSlugs, getProduct, getProducts, getSettings } from "@/lib/catalog";
 import { getDict, isLocale, pick, type Locale } from "@/lib/i18n";
 import { effectivePrice, quarter } from "@/lib/money";
 import { alternates } from "@/lib/seo";
-import { freeDeliveryLabel, telOf, waLink } from "@/lib/settings";
+import { enquiryWhatsapp, freeDeliveryLabel, telOf } from "@/lib/settings";
 import { site } from "@/lib/site";
-import { DeviceArt } from "@/components/icons";
 import { ProductBuyBox } from "@/components/store/client";
 import { ProductColorProvider, ProductGallery } from "@/components/store/product-view";
 import { toShopColors } from "@/lib/product-colors";
@@ -128,7 +126,7 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
               lang={lang}
               priced={priced}
               storage={p.storage}
-              wa={{ number: settings.whatsapp, name, url: `${site.url}/${lang}/p/${slug}`, tel: telOf(settings.phone) }}
+              wa={{ number: enquiryWhatsapp(settings), name, url: `${site.url}/${lang}/p/${slug}`, tel: telOf(settings.phone) }}
               base={{ slug: p.slug, nameEn: p.nameEn, nameAr: p.nameAr, priceFils: price ?? 0, image: p.images[0] ?? null, icon: data.icon }}
             />
 

@@ -25,6 +25,7 @@ type Announcement = { id: number; titleEn: string; titleAr: string };
 export function SettingsForm({ initial, canEditContact, announcements }: { initial: StoreSettings; canEditContact: boolean; announcements: Announcement[] }) {
   const [phone, setPhone] = useState(initial.phone);
   const [whatsapp, setWhatsapp] = useState(initial.whatsapp);
+  const [enquiry, setEnquiry] = useState(initial.enquiryWhatsapp);
   const [email, setEmail] = useState(initial.email);
   const [freeOn, setFreeOn] = useState(initial.freeDeliveryFils != null);
   const [freeAed, setFreeAed] = useState(initial.freeDeliveryFils != null ? String(initial.freeDeliveryFils / 100) : "100");
@@ -53,13 +54,28 @@ export function SettingsForm({ initial, canEditContact, announcements }: { initi
                 <input name="whatsapp" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} disabled={!canEditContact} inputMode="numeric" placeholder="971508683643" className={inputCls} />
               </Field>
             </Grid>
+            <Field
+              label="Enquiry WhatsApp number"
+              hint="Product questions go here: “Enquire on WhatsApp”, price, colour and stock questions. Leave empty to use the WhatsApp number above. Branch buttons keep their own numbers."
+            >
+              <input name="enquiryWhatsapp" value={enquiry} onChange={(e) => setEnquiry(e.target.value)} disabled={!canEditContact} inputMode="numeric" placeholder={whatsapp || "971508684118"} className={`${inputCls} max-w-[320px]`} />
+            </Field>
             <Field label="Email">
               <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={!canEditContact} placeholder="info@roush.ae" className={inputCls} />
             </Field>
-            {canEditContact && whatsapp.replace(/\D/g, "").length >= 9 && (
-              <a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener" className="self-start text-sm font-semibold underline">
-                Test this WhatsApp number ↗
-              </a>
+            {canEditContact && (
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                {whatsapp.replace(/\D/g, "").length >= 9 && (
+                  <a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener" className="text-sm font-semibold underline">
+                    Test the WhatsApp number ↗
+                  </a>
+                )}
+                {enquiry.replace(/\D/g, "").length >= 9 && (
+                  <a href={`https://wa.me/${enquiry.replace(/\D/g, "")}`} target="_blank" rel="noopener" className="text-sm font-semibold underline">
+                    Test the enquiry number ↗
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </Card>

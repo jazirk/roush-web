@@ -505,6 +505,7 @@ export async function saveSettings(_: ActionState, fd: FormData): Promise<Action
     // Contact details decide where orders and enquiries go, so only owners can change them.
     phone: me.role === "owner" ? str(fd, "phone") : current.phone,
     whatsapp: me.role === "owner" ? str(fd, "whatsapp").replace(/\D/g, "") : current.whatsapp,
+    enquiryWhatsapp: me.role === "owner" ? str(fd, "enquiryWhatsapp").replace(/\D/g, "") : current.enquiryWhatsapp,
     email: me.role === "owner" ? str(fd, "email") : current.email,
     freeDeliveryFils,
     // Empty rows are dropped, so staff hide an item by clearing its text.
