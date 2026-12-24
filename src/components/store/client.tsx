@@ -62,6 +62,47 @@ function prefersArabicNow() {
 const noopSubscribe = () => () => {};
 
 /** Suggests Arabic to visitors whose browser is set to Arabic. Never redirects. */
+/**
+ * Top bar messages. Wide screens show them all in a row; phones show one at a time,
+ * changing every few seconds with a short fade (no fade when the visitor prefers reduced motion).
+ */
+export function TopBarMessages({ messages }: { messages: string[] }) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const n = messages.length;
+  useEffect(() => {
+    if (n < 2 || paused) return;
+    const t = setInterval(() => setI((v) => (v + 1) % n), 3500);
+    return () => clearInterval(t);
+  }, [n, paused]);
+  return (
+    <>
+      <div className="hidden flex-wrap gap-x-5 gap-y-1.5 md:flex">
+        {messages.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
+      {/* Phones: all messages share one grid cell so the bar keeps the height of the longest one. */}
+      <div
+        className="grid min-w-0 flex-1 md:hidden"
+        aria-live="off"
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
+      >
+        {messages.map((t, k) => (
+          <span
+            key={t}
+            aria-hidden={k !== i % n}
+            className={`[grid-area:1/1] transition-opacity duration-500 motion-reduce:transition-none ${k === i % n ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function ArabicSuggestBar({ lang }: { lang: Locale }) {
   const pathname = usePathname();
   const wants = useSyncExternalStore(noopSubscribe, prefersArabicNow, () => false);

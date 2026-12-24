@@ -4,7 +4,7 @@ import { getBanners, getBranches, getCategories, getSettings } from "@/lib/catal
 import { getDict, href, pick, type Locale } from "@/lib/i18n";
 import { telOf, waLink } from "@/lib/settings";
 import { PinIcon, WhatsAppIcon } from "@/components/icons";
-import { ArabicSuggestBar, CartButton, LangSwitch, SearchBox } from "./client";
+import { ArabicSuggestBar, CartButton, LangSwitch, SearchBox, TopBarMessages } from "./client";
 import { Container } from "./ui";
 import { Logo } from "@/components/logo";
 
@@ -24,13 +24,7 @@ export async function StoreHeader({ lang }: { lang: Locale }) {
       </Suspense>
       <div className="bg-ink text-[13px] text-[#e8e8e3]">
         <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5">
-            {bar.map((t, i) => (
-              <span key={t} className={i > 0 ? "hidden md:inline" : ""}>
-                {t}
-              </span>
-            ))}
-          </div>
+          <TopBarMessages messages={bar} />
           <a href={waLink(settings.whatsapp)} target="_blank" rel="noopener" className="hidden font-semibold text-accent sm:inline">
             {d.waUs} · <span dir="ltr">{settings.phone}</span>
           </a>
