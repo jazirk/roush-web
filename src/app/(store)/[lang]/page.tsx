@@ -106,18 +106,19 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {brands.length > 0 && (
         <Container className="pt-14">
           <SectionTitle>{d.shopByBrand}</SectionTitle>
-          <div className="mt-5 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))]">
+          {/* Phones: one swipeable row that runs to the screen edge (the cut-off tile shows there's more). Wider screens: a grid. */}
+          <div className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-5 sm:grid sm:snap-none sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0 sm:[grid-template-columns:repeat(auto-fill,minmax(140px,1fr))]">
             {brands.map((b) => (
               <Link
                 key={b.id}
                 href={href(lang, `/b/${b.slug}`)}
                 aria-label={b.name}
-                className="relative flex h-28 items-center justify-center rounded-[18px] border border-line bg-white p-5 hover:border-ink"
+                className="relative flex h-16 w-[118px] shrink-0 snap-start items-center justify-center rounded-2xl border border-line bg-white px-3 hover:border-ink sm:h-28 sm:w-auto sm:rounded-[18px] sm:p-5"
               >
                 {b.logoUrl ? (
-                  <Image src={b.logoUrl} alt={b.name} fill sizes="160px" className="object-contain p-6" />
+                  <Image src={b.logoUrl} alt={b.name} fill sizes="(max-width: 640px) 120px, 160px" className="object-contain p-3.5 sm:p-6" />
                 ) : (
-                  <span className="font-display text-[22px] font-bold text-muted-2 [font-family:var(--font-montserrat)]" dir="ltr">
+                  <span className="font-display text-[17px] font-bold text-muted-2 [font-family:var(--font-montserrat)] sm:text-[22px]" dir="ltr">
                     {b.name}
                   </span>
                 )}
