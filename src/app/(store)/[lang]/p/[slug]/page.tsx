@@ -10,6 +10,8 @@ import { freeDeliveryLabel, telOf, waLink } from "@/lib/settings";
 import { site } from "@/lib/site";
 import { DeviceArt } from "@/components/icons";
 import { ProductBuyBox } from "@/components/store/client";
+import { ProductColorProvider, ProductGallery } from "@/components/store/product-view";
+import { toShopColors } from "@/lib/product-colors";
 import { ProductSkeleton } from "@/components/store/skeletons";
 import { Breadcrumbs, Container, PriceLines, ProductGrid } from "@/components/store/ui";
 
@@ -56,7 +58,7 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
   const description = pick(lang, p.descriptionEn, p.descriptionAr);
   const totalStock = data.stock.reduce((n, s) => n + s.qty, 0);
   const settings = await getSettings();
-  const wa = waLink(settings.whatsapp, lang === "ar" ? `مرحباً روش، ما أفضل سعر لـ ${name}؟` : `Hi Roush, what is your best price for the ${name}?`);
+  const colors = toShopColors(lang, p.colorOptions);
   const related = (await getProducts({ category: data.categorySlug ?? undefined, limit: 5 })).filter((r) => r.slug !== slug).slice(0, 4);
 
   const jsonLd = {
@@ -90,26 +92,9 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
             { label: name },
           ]}
         />
+        <ProductColorProvider colors={colors} images={p.images}>
         <div className="mt-5 flex flex-wrap items-start gap-8">
-          {/* Gallery */}
-          <div className="flex flex-[1_1_480px] flex-col gap-3">
-            <div className="relative flex h-[420px] items-center justify-center overflow-hidden rounded-3xl border border-line bg-white sm:h-[520px]">
-              {p.images[0] ? (
-                <Image src={p.images[0]} alt={name} fill priority sizes="(max-width: 900px) 100vw, 640px" className="object-cover" />
-              ) : (
-                <DeviceArt kind={data.icon} className="h-64 w-64" strokeWidth={1.2} />
-              )}
-            </div>
-            {p.images.length > 1 && (
-              <div className="grid grid-cols-4 gap-3">
-                {p.images.slice(1, 5).map((src) => (
-                  <div key={src} className="relative h-24 overflow-hidden rounded-2xl bg-tile">
-                    <Image src={src} alt="" fill sizes="160px" className="object-cover" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <ProductGallery lang={lang} name={name} icon={data.icon} />
 
           {/* Details */}
           <div className="flex flex-[1_1_420px] flex-col gap-5">
@@ -142,9 +127,8 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
             <ProductBuyBox
               lang={lang}
               priced={priced}
-              colors={p.colors}
               storage={p.storage}
-              waHref={wa}
+              wa={{ number: settings.whatsapp, name, url: `${site.url}/${lang}/p/${slug}`, tel: telOf(settings.phone) }}
               base={{ slug: p.slug, nameEn: p.nameEn, nameAr: p.nameAr, priceFils: price ?? 0, image: p.images[0] ?? null, icon: data.icon }}
             />
 
@@ -162,17 +146,6 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
               <div className="border-t border-tile pt-2.5 text-sm text-muted-2">{d.deliveryNote(freeDeliveryLabel(settings))}</div>
             </div>
 
-            {!priced && (
-              <div className="flex flex-wrap gap-2.5">
-                <a href={wa} target="_blank" rel="noopener" className="flex h-14 flex-[1_1_220px] items-center justify-center rounded-2xl bg-wa text-base font-bold text-white">
-                  {d.getPrice}
-                </a>
-                <a href={`tel:${telOf(settings.phone)}`} className="flex h-14 flex-[1_1_160px] items-center justify-center rounded-2xl border-[1.5px] border-ink text-base font-bold">
-                  {d.callStore}
-                </a>
-              </div>
-            )}
-
             <div className="rounded-2xl bg-sand p-4">
               <div className="text-[15px] font-bold">{d.tradeBox.title}</div>
               <div className="mt-1 text-sm leading-relaxed text-muted-2">{d.tradeBox.sub}</div>
@@ -181,6 +154,7 @@ async function ProductPageContent({ params }: PageProps<"/[lang]/p/[slug]">) {
             {description && <p className="text-[15px] leading-relaxed whitespace-pre-line text-muted-2">{description}</p>}
           </div>
         </div>
+        </ProductColorProvider>
 
         {related.length > 0 && (
           <section className="mt-12">

@@ -7,6 +7,8 @@ import { Suspense, useEffect, useState, useSyncExternalStore, type FormEvent, ty
 import { getDict, href, isExternalLink, type Locale } from "@/lib/i18n";
 import { BagIcon, SearchIcon } from "@/components/icons";
 import { useCart, type CartItem } from "./cart";
+import { ColorPicker, useProductColor } from "./product-view";
+import { waLink } from "@/lib/settings";
 
 const LANG_COOKIE = "roush_lang";
 const rememberLang = (lang: Locale) => {
@@ -180,25 +182,32 @@ export function AddToCartButton({ lang, item, variant = "outline", className = "
 export function ProductBuyBox({
   lang,
   base,
-  colors,
   storage,
   priced,
-  waHref,
+  wa,
 }: {
   lang: Locale;
   base: Omit<CartItem, "qty" | "variant">;
-  colors: string[];
   storage: string[];
   priced: boolean;
-  waHref: string;
+  /** WhatsApp number, product name (page language) and the product's address, for the enquiry message. */
+  wa: { number: string; name: string; url: string; tel: string };
 }) {
   const d = getDict(lang);
   const router = useRouter();
   const { add, showToast } = useCart();
-  const [color, setColor] = useState(colors[0] ?? "");
+  const colorCtx = useProductColor();
+  const color = colorCtx?.selected;
   const [size, setSize] = useState(storage[0] ?? "");
-  const variant = [size, color].filter(Boolean).join(" · ") || undefined;
-  const item = { ...base, variant };
+  // The cart and the order message use the English colour name, so staff always read the same words.
+  const variant = [size, color?.nameEn].filter(Boolean).join(" · ") || undefined;
+  const item = { ...base, variant, image: color?.images[0] ?? base.image };
+  const canBuy = priced && (color ? color.available : true);
+
+  // Exact model in the WhatsApp message, with a link that opens on the same colour.
+  const link = color ? `${wa.url}?color=${color.param}` : wa.url;
+  const options = [size, color?.name].filter(Boolean).join(lang === "ar" ? "، " : ", ");
+  const waHref = waLink(wa.number, d.waProduct(wa.name, options, link));
 
   const pills = (opts: string[], value: string, set: (v: string) => void, label: string) =>
     opts.length > 0 && (
@@ -224,9 +233,9 @@ export function ProductBuyBox({
 
   return (
     <div className="flex flex-col gap-5">
-      {pills(colors, color, setColor, d.colour)}
+      <ColorPicker lang={lang} />
       {pills(storage, size, setSize, d.storageLabel)}
-      {priced ? (
+      {canBuy ? (
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap gap-2.5">
             <button
@@ -254,7 +263,19 @@ export function ProductBuyBox({
             {d.questions}
           </a>
         </div>
-      ) : null}
+      ) : (
+        <div className="flex flex-col gap-2.5">
+          {priced && <p className="rounded-xl bg-sand px-3.5 py-3 text-sm text-muted-2">{d.colourUnavailable}</p>}
+          <div className="flex flex-wrap gap-2.5">
+            <a href={waHref} target="_blank" rel="noopener" className="flex h-14 flex-[1_1_220px] items-center justify-center rounded-2xl bg-wa px-4 text-center text-base font-bold text-white">
+              {priced ? d.askColour : d.getPrice}
+            </a>
+            <a href={`tel:${wa.tel}`} className="flex h-14 flex-[1_1_160px] items-center justify-center rounded-2xl border-[1.5px] border-ink text-base font-bold">
+              {d.callStore}
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -304,6 +325,10 @@ export function HeroSlider({ lang, slides }: { lang: Locale; slides: Slide[] }) 
           sizes="(max-width: 720px) 1px, 900px"
           className="hidden object-cover object-right sm:block"
         />
+      )}
+      {s.imageDesktop && (
+        // Darkens the text side, so the heading stays readable whatever photo is uploaded or however the card is cropped.
+        <div aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-ink from-25% via-ink/75 via-45% to-transparent to-70% sm:block rtl:bg-linear-to-l" />
       )}
       {(s.imageMobile || s.imageDesktop) && (
         // On phones the photo fills the lower part of the card, below the text.
@@ -355,10 +380,10 @@ export function HeroSlider({ lang, slides }: { lang: Locale; slides: Slide[] }) 
             ))}
           </div>
           <div className="flex gap-2">
-            <button type="button" aria-label={d.prevBanner} onClick={() => setI((i - 1 + n) % n)} className="h-11 w-11 rounded-full border-[1.5px] border-[#3a3b3f] text-lg">
+            <button type="button" aria-label={d.prevBanner} onClick={() => setI((i - 1 + n) % n)} className="h-11 w-11 rounded-full border-[1.5px] border-white/25 bg-ink/70 text-lg text-white backdrop-blur-sm transition-colors hover:bg-ink">
               {rtl ? "›" : "‹"}
             </button>
-            <button type="button" aria-label={d.nextBanner} onClick={() => setI((i + 1) % n)} className="h-11 w-11 rounded-full border-[1.5px] border-[#3a3b3f] text-lg">
+            <button type="button" aria-label={d.nextBanner} onClick={() => setI((i + 1) % n)} className="h-11 w-11 rounded-full border-[1.5px] border-white/25 bg-ink/70 text-lg text-white backdrop-blur-sm transition-colors hover:bg-ink">
               {rtl ? "‹" : "›"}
             </button>
           </div>

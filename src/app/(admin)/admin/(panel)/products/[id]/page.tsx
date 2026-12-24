@@ -52,7 +52,7 @@ async function Editor({ params }: { params: PageProps<"/admin/products/[id]">["p
           price: filsToInput(p.priceFils),
           salePrice: filsToInput(p.salePriceFils),
           priceOnEnquiry: p.priceOnEnquiry,
-          colors: p.colors.join(", "),
+          colorOptions: p.colorOptions,
           storage: p.storage.join(", "),
           images: p.images,
           badgeEn: p.badgeEn,

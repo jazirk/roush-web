@@ -10,6 +10,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import type { ColorOption } from "@/lib/product-colors";
 
 export const staffRole = pgEnum("staff_role", ["owner", "manager", "branch"]);
 export const productStatus = pgEnum("product_status", ["active", "draft"]);
@@ -40,10 +41,18 @@ export const categories = pgTable("categories", {
   slug: text("slug").notNull().unique(),
   nameEn: text("name_en").notNull(),
   nameAr: text("name_ar").notNull().default(""),
-  /** Outline icon used until a category image is added: phone, tablet, watch, audio, gaming, accessory */
+  /** Outline icon used until a category image is added: see DEVICE_PATHS in components/icons.tsx */
   icon: text("icon").notNull().default("accessory"),
   inMenu: boolean("in_menu").notNull().default(true),
   sort: integer("sort").notNull().default(0),
+  /** Short text under the page heading. Write it the way customers search (e.g. "used iPhone"): it helps Google. */
+  introEn: text("intro_en").notNull().default(""),
+  introAr: text("intro_ar").notNull().default(""),
+  /** Search result title and description. Empty = a sensible default from the category name. */
+  seoTitleEn: text("seo_title_en").notNull().default(""),
+  seoTitleAr: text("seo_title_ar").notNull().default(""),
+  seoDescriptionEn: text("seo_description_en").notNull().default(""),
+  seoDescriptionAr: text("seo_description_ar").notNull().default(""),
 });
 
 export const brands = pgTable("brands", {
@@ -70,7 +79,10 @@ export const products = pgTable(
     priceFils: integer("price_fils"),
     salePriceFils: integer("sale_price_fils"),
     priceOnEnquiry: boolean("price_on_enquiry").notNull().default(false),
+    /** Colour names only, kept in sync with colorOptions for older code and exports. */
     colors: jsonb("colors").$type<string[]>().notNull().default([]),
+    /** Colours with swatch, stock flag and their photos (see lib/product-colors.ts). */
+    colorOptions: jsonb("color_options").$type<ColorOption[]>().notNull().default([]),
     storage: jsonb("storage").$type<string[]>().notNull().default([]),
     images: jsonb("images").$type<string[]>().notNull().default([]),
     badgeEn: text("badge_en").notNull().default(""),

@@ -9,6 +9,7 @@ import { createSession, destroySession, hashPassword, MANAGERS, requireStaff, ve
 import { parseAedToFils } from "@/lib/money";
 import { normalizeStoreLink, slugify } from "@/lib/site";
 import { readSettings, settingsSchema } from "@/lib/settings";
+import { colorOptionSchema } from "@/lib/product-colors";
 import { uploadAll, uploadImage, UploadError } from "@/lib/storage";
 
 export type ActionState = { ok?: string; error?: string } | undefined;
@@ -29,6 +30,8 @@ const dateOrNull = (fd: FormData, k: string) => {
   const v = str(fd, k);
   return v ? new Date(`${v.length === 16 ? `${v}:00` : v}+04:00`) : null;
 };
+
+const MAX_PRODUCT_PHOTOS = 16;
 
 /** Every change to store data refreshes the cached storefront pages. */
 const refreshStore = () => updateTag("catalog");
@@ -81,9 +84,32 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
   if (!priceOnEnquiry && priceFils == null) return { error: "Add a price in AED, or tick “Price on enquiry”." };
   if (salePriceFils != null && priceFils != null && salePriceFils >= priceFils) return { error: "The sale price must be lower than the normal price." };
 
+  // Colours arrive as JSON from the colour list; each photo's colour arrives as a tag.
+  let colorRows: z.infer<typeof colorOptionSchema>[] = [];
+  try {
+    const raw = JSON.parse(str(fd, "colorsJson") || "[]");
+    const parsedColors = z.array(colorOptionSchema).max(12, "Up to 12 colours per product.").safeParse(raw);
+    if (!parsedColors.success) return { error: parsedColors.error.issues[0].message };
+    colorRows = parsedColors.data;
+  } catch {
+    return { error: "The colour list couldn't be read. Reload the page and try again." };
+  }
+  const colorNames = colorRows.map((c) => c.nameEn.toLowerCase());
+  if (new Set(colorNames).size !== colorNames.length) return { error: "Two colours have the same name. Give each colour a different name." };
+
   try {
     const kept = fd.getAll("keepImage").map(String).filter(Boolean);
-    const uploaded = await uploadAll(fd.getAll("images"), "products");
+    const newFiles = fd.getAll("images");
+    const uploaded = await uploadAll(newFiles, "products");
+    const images = [...kept, ...uploaded].slice(0, MAX_PRODUCT_PHOTOS);
+    // Tag keys: "k:<url>" for photos already saved, "n:<n>" for the n-th new upload (empty files skipped).
+    const tagOf = new Map<string, string>();
+    kept.forEach((src) => tagOf.set(src, str(fd, `tag:k:${src}`)));
+    let n = 0;
+    newFiles.forEach((f, i) => {
+      if (f instanceof File && f.size > 0) tagOf.set(uploaded[n++], str(fd, `tag:n:${i}`));
+    });
+    const colorOptions = colorRows.map((c) => ({ ...c, images: images.filter((src) => tagOf.get(src) === c.id) }));
     const values = {
       slug,
       nameEn,
@@ -95,9 +121,10 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
       priceFils,
       salePriceFils,
       priceOnEnquiry,
-      colors: list(fd, "colors"),
+      colors: colorOptions.map((c) => c.nameEn),
+      colorOptions,
       storage: list(fd, "storage"),
-      images: [...kept, ...uploaded].slice(0, 8),
+      images,
       badgeEn: str(fd, "badgeEn"),
       badgeAr: str(fd, "badgeAr"),
       featured: bool(fd, "featured"),
@@ -197,7 +224,23 @@ export async function saveCategory(_: ActionState, fd: FormData): Promise<Action
   const id = int(fd, "id") || null;
   const nameEn = str(fd, "nameEn");
   if (nameEn.length < 2) return { error: "Add a category name." };
-  const values = { nameEn, nameAr: str(fd, "nameAr"), icon: str(fd, "icon") || "accessory", slug: slugify(str(fd, "slug") || nameEn) };
+  const values = {
+    nameEn,
+    nameAr: str(fd, "nameAr"),
+    icon: str(fd, "icon") || "accessory",
+    slug: slugify(str(fd, "slug") || nameEn),
+    // The "New category" form has no page text fields; only the edit form sends them.
+    ...(fd.has("introEn")
+      ? {
+          introEn: str(fd, "introEn").slice(0, 1000),
+          introAr: str(fd, "introAr").slice(0, 1000),
+          seoTitleEn: str(fd, "seoTitleEn").slice(0, 120),
+          seoTitleAr: str(fd, "seoTitleAr").slice(0, 120),
+          seoDescriptionEn: str(fd, "seoDescriptionEn").slice(0, 320),
+          seoDescriptionAr: str(fd, "seoDescriptionAr").slice(0, 320),
+        }
+      : {}),
+  };
   try {
     if (id) await db.update(schema.categories).set(values).where(eq(schema.categories.id, id));
     else await db.insert(schema.categories).values({ ...values, sort: await nextSort(schema.categories) });

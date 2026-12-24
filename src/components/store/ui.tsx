@@ -109,14 +109,15 @@ export function SectionTitle({ children, as: Tag = "h2" }: { children: React.Rea
   return <Tag className="font-display text-[28px] font-bold tracking-tight sm:text-[32px]">{children}</Tag>;
 }
 
-export async function EmptyState({ lang }: { lang: Locale }) {
+export async function EmptyState({ lang, askAbout }: { lang: Locale; askAbout?: string }) {
   const d = getDict(lang);
   const { whatsapp } = await getSettings();
+  const message = askAbout ? d.askStock(askAbout) : undefined;
   return (
     <div className="rounded-[20px] border border-dashed border-[#bdbdb5] bg-white p-12 text-center text-muted-2">
       <div className="font-display text-[22px] font-bold text-ink">{d.noProductsTitle}</div>
       <p className="mt-2 mb-4 text-[15px]">{d.noProductsSub}</p>
-      <a href={waLink(whatsapp)} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-xl bg-ink px-5 font-semibold text-white">
+      <a href={waLink(whatsapp, message)} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-xl bg-ink px-5 font-semibold text-white">
         {d.askWa}
       </a>
     </div>

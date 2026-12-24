@@ -21,6 +21,7 @@ export async function Listing({
   chipLabel,
   chips,
   searchParams,
+  askAbout,
 }: {
   lang: Locale;
   basePath: string;
@@ -29,6 +30,8 @@ export async function Listing({
   chipLabel: string;
   chips: Chip[];
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+  /** When nothing is listed, the WhatsApp button asks about this (e.g. the category name). */
+  askAbout?: string;
 }) {
   const d = getDict(lang);
   const sp = await searchParams;
@@ -77,7 +80,7 @@ export async function Listing({
         </div>
       </div>
       <p className="text-sm text-muted">{d.products(items.length)}</p>
-      {items.length ? <ProductGrid items={items} lang={lang} min={230} /> : <EmptyState lang={lang} />}
+      {items.length ? <ProductGrid items={items} lang={lang} min={230} /> : <EmptyState lang={lang} askAbout={askAbout} />}
     </div>
   );
 }

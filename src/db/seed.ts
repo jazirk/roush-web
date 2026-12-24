@@ -7,6 +7,14 @@ type SeedDb = PostgresJsDatabase<typeof schema>;
 
 const aed = (n: number) => Math.round(n * 100);
 
+/** Demo colours with swatches (no colour photos yet). */
+const IPHONE_18_COLORS = [
+  { id: "burgundy", nameEn: "Burgundy", nameAr: "عنابي", hex: "#5b1f2b", available: true, images: [] },
+  { id: "glacier", nameEn: "Glacier", nameAr: "أزرق جليدي", hex: "#a9c4d8", available: true, images: [] },
+  { id: "silver", nameEn: "Silver", nameAr: "فضي", hex: "#dcdcd8", available: true, images: [] },
+  { id: "black", nameEn: "Black", nameAr: "أسود", hex: "#1c1c1e", available: false, images: [] },
+];
+
 /**
  * Fills an empty database with Roush's starting catalogue: two branches,
  * categories, brands, the products from the redesign mock, homepage banners
@@ -55,11 +63,18 @@ export async function seedDatabase(db: SeedDb, opts: { onlyIfEmpty?: boolean } =
     .insert(schema.categories)
     .values([
       { slug: "smartphones", nameEn: "Smartphones", nameAr: "الهواتف الذكية", icon: "phone", sort: 1 },
-      { slug: "tablets", nameEn: "Tablets", nameAr: "الأجهزة اللوحية", icon: "tablet", sort: 2 },
-      { slug: "watches", nameEn: "Watches", nameAr: "الساعات", icon: "watch", sort: 3 },
-      { slug: "audio", nameEn: "Audio", nameAr: "السماعات", icon: "audio", sort: 4 },
-      { slug: "gaming", nameEn: "Gaming", nameAr: "الألعاب", icon: "gaming", sort: 5 },
-      { slug: "accessories", nameEn: "Accessories", nameAr: "الإكسسوارات", icon: "accessory", sort: 6 },
+      { slug: "accessories", nameEn: "Accessories", nameAr: "الإكسسوارات", icon: "accessory", sort: 2 },
+      { slug: "tablets", nameEn: "Tablets", nameAr: "الأجهزة اللوحية", icon: "tablet", sort: 3 },
+      { slug: "watches", nameEn: "Smartwatches", nameAr: "الساعات الذكية", icon: "watch", sort: 4 },
+      { slug: "audio", nameEn: "Audio", nameAr: "الصوتيات", icon: "speaker", sort: 5 },
+      { slug: "headphones", nameEn: "Headphones", nameAr: "سماعات الرأس", icon: "headphones", sort: 6 },
+      { slug: "wireless-earphones", nameEn: "Wireless earphones", nameAr: "سماعات لاسلكية", icon: "audio", sort: 7 },
+      {
+        slug: "preowned-devices", nameEn: "Preowned devices", nameAr: "أجهزة مستعملة", icon: "preowned", sort: 8,
+        introEn: "Looking for a used iPhone or a preowned Samsung? Roush sells second-hand phones, tablets and smartwatches at our branches in Ras Al Khaimah and Umm Al Quwain. Stock changes every day, so message us on WhatsApp to see what's available today, or bring your old phone in for a trade-in.", introAr: "تبحث عن آيفون مستعمل أو سامسونج مستعمل؟ يبيع روش الهواتف والأجهزة اللوحية والساعات الذكية المستعملة في فروعنا في رأس الخيمة وأم القيوين. يتغيّر المخزون يومياً، لذا راسلنا على واتساب لمعرفة المتوفر اليوم، أو أحضر هاتفك القديم لاستبداله.", seoTitleEn: "Used iPhones & Preowned Phones in RAK and UAQ", seoTitleAr: "آيفون مستعمل وهواتف مستعملة في رأس الخيمة وأم القيوين", seoDescriptionEn: "Buy a used iPhone, Samsung Galaxy or other preowned phone at Roush in Ras Al Khaimah and Umm Al Quwain. Ask on WhatsApp what's in stock today, or trade in your old phone.", seoDescriptionAr: "اشترِ آيفون مستعمل أو سامسونج جالكسي أو هاتفاً مستعملاً آخر من روش في رأس الخيمة وأم القيوين. اسألنا على واتساب عن المتوفر اليوم أو استبدل هاتفك القديم.",
+      },
+      { slug: "gaming", nameEn: "Gaming", nameAr: "الألعاب", icon: "gaming", sort: 9 },
+      { slug: "camping-essentials", nameEn: "Camping essentials", nameAr: "مستلزمات التخييم", icon: "camping", sort: 10 },
     ])
     .returning();
   const cat = Object.fromEntries(cats.map((c) => [c.slug, c.id]));
@@ -82,7 +97,8 @@ export async function seedDatabase(db: SeedDb, opts: { onlyIfEmpty?: boolean } =
         categoryId: cat.smartphones,
         priceFils: aed(5099),
         priceOnEnquiry: true,
-        colors: ["Burgundy", "Glacier", "Silver", "Black"],
+        colors: IPHONE_18_COLORS.map((c) => c.nameEn),
+        colorOptions: IPHONE_18_COLORS,
         storage: ["256GB", "512GB", "1TB", "2TB"],
         images: ["/media/iphone18-hero-mobile.webp"],
         badgeEn: "New",
@@ -99,7 +115,8 @@ export async function seedDatabase(db: SeedDb, opts: { onlyIfEmpty?: boolean } =
         categoryId: cat.smartphones,
         priceFils: aed(5499),
         priceOnEnquiry: true,
-        colors: ["Burgundy", "Glacier", "Silver", "Black"],
+        colors: IPHONE_18_COLORS.map((c) => c.nameEn),
+        colorOptions: IPHONE_18_COLORS,
         storage: ["256GB", "512GB", "1TB", "2TB"],
         badgeEn: "New",
         badgeAr: "جديد",
@@ -139,7 +156,7 @@ export async function seedDatabase(db: SeedDb, opts: { onlyIfEmpty?: boolean } =
         nameEn: "Apple AirPods",
         nameAr: "Apple AirPods",
         brandId: brand.apple,
-        categoryId: cat.audio,
+        categoryId: cat["wireless-earphones"],
         priceFils: aed(599),
         featured: true,
       },
@@ -215,8 +232,8 @@ export async function seedDatabase(db: SeedDb, opts: { onlyIfEmpty?: boolean } =
       eyebrowAr: "الألعاب",
       titleEn: "New DualSense controllers",
       titleAr: "أذرع تحكم DualSense الجديدة",
-      subtitleEn: "Now in store at both branches. Ask us on WhatsApp for colours and price.",
-      subtitleAr: "متوفرة الآن في الفرعين. اسألنا عبر واتساب عن الألوان والسعر.",
+      subtitleEn: "Now in store at all our branches. Ask us on WhatsApp for colours and price.",
+      subtitleAr: "متوفرة الآن في جميع فروعنا. اسألنا عبر واتساب عن الألوان والسعر.",
       ctaEn: "Shop gaming",
       ctaAr: "تسوّق الألعاب",
       link: "/c/gaming",

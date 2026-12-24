@@ -5,6 +5,7 @@ import { Card, Field, Grid, inputCls } from "@/components/admin/ui";
 import type { LinkTarget } from "@/lib/admin-data";
 import { saveBanner } from "../../actions";
 import { BannerButtons } from "./banner-buttons";
+import { BannerImageField } from "./banner-image";
 
 /** Shows a stored time as UAE local time (UTC+4) for the datetime input. */
 const toLocal = (d: Date | null) => (d ? new Date(d.getTime() + 4 * 3600_000).toISOString().slice(0, 16) : "");
@@ -77,12 +78,21 @@ export function BannerForm({ banner, targets }: { banner?: Banner; targets: Link
         <Card title="Images">
           <div className="flex flex-col gap-3">
             <Grid>
-              <Field label="Desktop image" hint="16:9, at least 2400×1350. Keep the left side clear for text.">
-                <input type="file" name="imageDesktop" accept="image/jpeg,image/png,image/webp,image/avif" className="text-sm" />
-              </Field>
-              <Field label="Phone image" hint="4:5, at least 1600×2000. Keep the top clear for text.">
-                <input type="file" name="imageMobile" accept="image/jpeg,image/png,image/webp,image/avif" className="text-sm" />
-              </Field>
+              <BannerImageField
+                name="imageDesktop"
+                label="Desktop image"
+                hint="16:9, at least 2400×1350. Keep the left side clear for text."
+                current={b?.imageDesktop ?? null}
+                aspect="16/9"
+              />
+              <BannerImageField
+                name="imageMobile"
+                label="Phone image"
+                hint="4:5, at least 1600×2000. Keep the top clear for text."
+                current={b?.imageMobile ?? null}
+                fallback={{ src: b?.imageDesktop ?? null, note: "No phone image — phones show the desktop image" }}
+                aspect="4/5"
+              />
             </Grid>
             {(b?.imageDesktop || b?.imageMobile) && (
               <label className="flex items-center gap-2 text-sm">

@@ -39,7 +39,7 @@ export async function StoreHeader({ lang }: { lang: Locale }) {
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <Container className="flex flex-wrap items-center gap-x-7 gap-y-3 py-3">
           <Link href={href(lang)} aria-label="Roush Mobile Phones — home" className="flex items-center" dir="ltr">
-            <Logo height={40} priority />
+            <Logo height={30} priority />
           </Link>
           <SearchBox lang={lang} className="order-last basis-full sm:order-none sm:basis-auto" />
           <nav aria-label="Account" className="ms-auto flex items-center gap-1.5 sm:ms-0">

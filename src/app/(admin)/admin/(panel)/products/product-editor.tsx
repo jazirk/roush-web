@@ -14,7 +14,7 @@ export const emptyProduct: ProductFormValues = {
   price: "",
   salePrice: "",
   priceOnEnquiry: false,
-  colors: "",
+  colorOptions: [],
   storage: "",
   images: [],
   badgeEn: "",

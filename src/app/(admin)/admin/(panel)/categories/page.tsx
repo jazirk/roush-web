@@ -65,6 +65,36 @@ async function Content() {
                       </Field>
                     </Grid>
                     <IconPicker name="icon" defaultValue={c.icon} />
+                    <fieldset className="flex flex-col gap-3 rounded-xl border border-line p-3.5">
+                      <legend className="px-1 text-[13px] font-bold">Page text & Google</legend>
+                      <p className="text-[13px] text-muted">
+                        Use the words customers type into Google, e.g. “used iPhone” or “آيفون مستعمل”. Leave empty to use the defaults.
+                      </p>
+                      <Grid>
+                        <Field label="Intro under the heading (English)" hint="One or two sentences.">
+                          <textarea name="introEn" rows={3} defaultValue={c.introEn} className={`${inputCls} h-auto py-2.5`} />
+                        </Field>
+                        <Field label="Intro under the heading (Arabic)">
+                          <textarea name="introAr" dir="rtl" rows={3} defaultValue={c.introAr} className={`${inputCls} h-auto py-2.5`} />
+                        </Field>
+                      </Grid>
+                      <Grid>
+                        <Field label="Google title (English)" hint="About 60 characters. “| Roush” is added.">
+                          <input name="seoTitleEn" maxLength={120} defaultValue={c.seoTitleEn} placeholder={`${c.nameEn} in Ras Al Khaimah & Umm Al Quwain`} className={inputCls} />
+                        </Field>
+                        <Field label="Google title (Arabic)">
+                          <input name="seoTitleAr" dir="rtl" maxLength={120} defaultValue={c.seoTitleAr} className={inputCls} />
+                        </Field>
+                      </Grid>
+                      <Grid>
+                        <Field label="Google description (English)" hint="About 155 characters.">
+                          <textarea name="seoDescriptionEn" rows={2} maxLength={320} defaultValue={c.seoDescriptionEn} className={`${inputCls} h-auto py-2.5`} />
+                        </Field>
+                        <Field label="Google description (Arabic)">
+                          <textarea name="seoDescriptionAr" dir="rtl" rows={2} maxLength={320} defaultValue={c.seoDescriptionAr} className={`${inputCls} h-auto py-2.5`} />
+                        </Field>
+                      </Grid>
+                    </fieldset>
                     <div className="flex flex-wrap gap-2">
                       <SubmitButton>Save</SubmitButton>
                       <ActionButton

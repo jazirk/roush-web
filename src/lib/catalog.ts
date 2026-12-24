@@ -151,7 +151,13 @@ export async function getCategories() {
       nameEn: categories.nameEn,
       nameAr: categories.nameAr,
       icon: categories.icon,
-      count: sql<number>`(select count(*) from ${products} where ${products.categoryId} = ${categories.id} and ${products.status} = 'active')::int`,
+      introEn: categories.introEn,
+      introAr: categories.introAr,
+      seoTitleEn: categories.seoTitleEn,
+      seoTitleAr: categories.seoTitleAr,
+      seoDescriptionEn: categories.seoDescriptionEn,
+      seoDescriptionAr: categories.seoDescriptionAr,
+      count: sql<number>`(select count(*) from products p where p.category_id = "categories"."id" and p.status = 'active')::int`,
     })
     .from(categories)
     .where(eq(categories.inMenu, true))
@@ -169,7 +175,7 @@ export async function getBrands() {
       slug: brands.slug,
       name: brands.name,
       logoUrl: brands.logoUrl,
-      count: sql<number>`(select count(*) from ${products} where ${products.brandId} = ${brands.id} and ${products.status} = 'active')::int`,
+      count: sql<number>`(select count(*) from products p where p.brand_id = "brands"."id" and p.status = 'active')::int`,
     })
     .from(brands)
     .where(eq(brands.show, true))

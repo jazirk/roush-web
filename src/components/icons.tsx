@@ -11,6 +11,10 @@ export const DEVICE_PATHS: Record<string, string> = {
     "M20 12a8 8 0 0 1 8 8v4a8 8 0 0 1-8 8 8 8 0 0 1-8-8v-4a8 8 0 0 1 8-8zM23 31v16a3 3 0 0 1-6 0V31M44 12a8 8 0 0 0-8 8v4a8 8 0 0 0 8 8 8 8 0 0 0 8-8v-4a8 8 0 0 0-8-8zM41 31v16a3 3 0 0 0 6 0V31",
   gaming: "M20 20h24c7 0 12 6 12 14v8c0 5-4 8-8 6l-8-6H24l-8 6c-4 2-8-1-8-6v-8c0-8 5-14 12-14zM20 28v8M16 32h8M42 30h1M46 34h1",
   accessory: "M24 8h16v12H24zM28 20v8M36 20v8M22 28h20v8a10 10 0 0 1-20 0zM32 46v10",
+  headphones: "M14 40v-8a18 18 0 0 1 36 0v8M10 40h8v16h-4a4 4 0 0 1-4-4zM54 40h-8v16h4a4 4 0 0 0 4-4z",
+  speaker: "M18 6h28a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4zM22 38a10 10 0 1 0 20 0a10 10 0 1 0-20 0zM32 15v1",
+  preowned: "M22 6h20a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4zM38 30a6 6 0 1 0-1.5 5M38 25v5h-5",
+  camping: "M32 8L8 54h48zM32 8v46M24 54l8-16 8 16M4 54h56",
 };
 
 export const DEVICE_KINDS = Object.keys(DEVICE_PATHS);
